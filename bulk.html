@@ -3,10 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bulk Email Signature Generator | Email Signature Generator</title>
-  <meta name="description" content="Upload a staff spreadsheet, preview a shared signature design for everyone, and export individual HTML signatures in one ZIP with bulk API access.">
+  <title>Bulk Email Signature Generator for Teams | US$29 Once</title>
+  <meta name="description" content="Upload a staff spreadsheet, preview one shared signature design, and export up to 250 HTML signatures in one ZIP with API and MCP access. US$29 once.">
   <link rel="canonical" href="https://emailsignaturegenerator.ai/bulk">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Bulk Email Signature Generator",
+    "url": "https://emailsignaturegenerator.ai/bulk",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Individual (One-time, up to 19 signatures per batch)",
+        "price": "9.00",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://emailsignaturegenerator.ai/generator"
+      },
+      {
+        "@type": "Offer",
+        "name": "Team Pack (One-time, 10 seats + up to 250 signatures per batch)",
+        "price": "29.00",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://emailsignaturegenerator.ai/bulk"
+      }
+    ],
+    "featureList": [
+      "CSV, TSV, and Excel (.xlsx) staff spreadsheet import",
+      "Shared design across all 28 email-safe templates",
+      "One-click ZIP export with HTML and plain-text signatures for up to 250 staff",
+      "10 individual editing seats with shared brand link",
+      "HTTP Bulk API, MCP, and A2A agent access"
+    ],
+    "description": "Upload a staff spreadsheet, preview a shared signature design for everyone, and download individual HTML signatures in one ZIP with API and MCP access."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://emailsignaturegenerator.ai/" },
+      { "@type": "ListItem", "position": 2, "name": "Bulk Email Signature Generator", "item": "https://emailsignaturegenerator.ai/bulk" }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/bulk.css">
 </head>
@@ -26,13 +75,26 @@
       <a href="/blog/">Guides</a>
       <a href="/bulk" aria-current="page">Teams</a>
       <a href="/#pricing">Pricing</a>
+      <details class="mobile-nav">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="mobile-nav-menu">
+          <a href="/email-signature-templates">Templates</a>
+          <a href="/email-signature-examples">Examples</a>
+          <a href="/health-check">Health Check</a>
+          <a href="/blog/">Guides</a>
+          <a href="/bulk" aria-current="page">Teams</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </div>
+      </details>
       <a href="/generator" class="nav-cta">Create Signature</a>
     </nav>
   </header>
   <main id="main-content" class="bulk-page">
     <section class="bulk-intro">
-      <p class="bulk-eyebrow">FOR YOUR WHOLE TEAM</p>
-      <h1>One design.<br>Everyone’s signature.</h1>
+      <p class="bulk-eyebrow">ONE DESIGN &middot; EVERYONE&rsquo;S SIGNATURE</p>
+      <h1>Bulk Email Signature Generator for Teams</h1>
       <p>Bring your staff list, choose a shared design, and check every signature before downloading them together.</p>
       <div class="bulk-steps" aria-label="How it works"><span>01 &nbsp; Upload your list</span><span>02 &nbsp; Preview the team</span><span>03 &nbsp; Download a ZIP</span></div>
     </section>
@@ -111,7 +173,7 @@
     <section class="bulk-api-section" aria-labelledby="api-heading">
       <div><p class="bulk-eyebrow">FOR YOUR WORKFLOWS</p><h2 id="api-heading">Let your agent handle it.</h2><p>Both lifetime plans include API and MCP access. Give your agent a separate key to create signatures from your staff list. The same batch limits apply. It generates files for you; mailbox installation is a separate step.</p>
         <div class="bulk-agent-panel"><p id="agent-status" role="status">Buy a lifetime plan to create your API and MCP key.</p><div class="bulk-agent-actions"><button type="button" id="create-api-key" class="btn btn-secondary" disabled>Show my API key</button><button type="button" id="rotate-api-key" class="bulk-text-button" disabled>Replace key</button><button type="button" id="revoke-api-key" class="bulk-text-button" disabled>Revoke key</button></div><div id="agent-key-result" hidden><label for="agent-key">Your API and MCP key</label><input id="agent-key" type="password" readonly autocomplete="off"><div class="bulk-agent-key-actions"><button type="button" id="toggle-api-key" class="bulk-text-button" aria-pressed="false" aria-controls="agent-key">Show key</button><button type="button" id="copy-api-key" class="bulk-text-button">Copy key</button></div><p class="bulk-help">Keep this key private. Replacing or revoking it disconnects agents using the old key. Your purchase access is separate.</p></div><p id="agent-error" class="bulk-error" role="alert" hidden></p></div>
-        <details class="bulk-agent-setup"><summary>Connect your agent</summary><p>For MCP clients that support a bearer key, use <code id="mcp-url"></code> and send <code>Authorization: Bearer YOUR_API_KEY</code>. Available tools: <code>list_templates</code> and <code>generate_signatures</code>.</p><p>Claude Code connection:</p><pre><code id="mcp-command"></code></pre><p>Keep the key in your agent’s private configuration. This connection supports Streamable HTTP and API-key authentication. Clients that require an OAuth sign-in flow need a separate integration.</p><p>Or give your agent the API instructions on this page and ask it to generate HTML signature files from your spreadsheet. Your agent provider’s own usage charges are separate.</p></details>
+        <details class="bulk-agent-setup"><summary>Connect your agent</summary><p>For MCP clients that support a bearer key, use <code id="mcp-url">https://emailsignaturegenerator.ai/mcp</code> and send <code>Authorization: Bearer YOUR_API_KEY</code>. Available tools: <code>list_templates</code> and <code>generate_signatures</code>.</p><p>Claude Code connection:</p><pre><code id="mcp-command">claude mcp add --transport http email-signature-generator https://emailsignaturegenerator.ai/mcp --header "Authorization: Bearer YOUR_API_KEY"</code></pre><p>Keep the key in your agent’s private configuration. This connection supports Streamable HTTP and API-key authentication. Clients that require an OAuth sign-in flow need a separate integration.</p><p>Or give your agent the API instructions on this page and ask it to generate HTML signature files from your spreadsheet. Your agent provider’s own usage charges are separate.</p></details>
       </div>
       <details class="bulk-api-docs"><summary>View API quick start</summary>
         <p><strong>POST /api/v1/signatures/batch</strong><br>Headers: <code>Authorization: Bearer YOUR_BULK_KEY</code> and <code>Content-Type: application/json</code>.</p>
@@ -132,7 +194,7 @@
     </section>
   </main>
   <footer class="site-footer" role="contentinfo">
-    <p>&copy; 2026 emailsignaturegenerator.ai — No subscriptions. No lock-in. Just great signatures.</p>
+    <p>&copy; 2026 emailsignaturegenerator.ai &mdash; Built by <a href="https://brighterdaysoftware.com" rel="noopener">Brighter Day Software</a>. No subscriptions. No lock-in.</p>
     <p style="margin-top: 8px;">
       <a href="/generator">Generator</a>
       &nbsp;&middot;&nbsp;
@@ -152,15 +214,17 @@
       &nbsp;&middot;&nbsp;
       <a href="/#pricing">Pricing</a>
       &nbsp;&middot;&nbsp;
+      <a href="/about">About</a>
+      &nbsp;&middot;&nbsp;
       <a href="/privacy">Privacy &amp; Terms</a>
       &nbsp;&middot;&nbsp;
-      <a href="mailto:info@emailsignaturegenerator.ai">Contact</a>
+      <a href="/contact">Contact</a>
     </p>
   </footer>
-  <script src="/js/site-facts.js"></script>
-  <script src="/js/generator-core.js"></script>
-  <script src="/js/templates.js"></script>
-  <script src="/js/bulk-core.js"></script>
-  <script src="/js/bulk.js"></script>
+  <script src="/js/site-facts.js" defer></script>
+  <script src="/js/generator-core.js" defer></script>
+  <script src="/js/templates.js" defer></script>
+  <script src="/js/bulk-core.js" defer></script>
+  <script src="/js/bulk.js" defer></script>
 </body>
 </html>

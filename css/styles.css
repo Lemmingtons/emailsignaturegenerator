@@ -1,11 +1,9 @@
 /* ── emailsignaturegenerator.ai — Design System "Mono" ──
    Style: premium, minimal. White, near-black and one soft grey.
    The only colour on a page should come from the visitor's own brand.
-   Typography: Geist for headings and text.
+   Typography: Geist for headings and text (loaded via <link> in HTML <head>).
    Mobile-first, accessible (4.5:1 contrast)
 ── */
-
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap');
 
 :root {
   --primary: #1d1d1f;
@@ -161,17 +159,83 @@ label:has(+ .file-input-accessible:focus-visible) {
 .site-nav a:hover { color: var(--text); }
 .site-nav a[aria-current="page"]:not(.nav-cta) { color: var(--text); }
 
-/* Every page shares one nav; collapse to the CTA before the links would wrap. */
+/* Every page shares one nav; collapse into the mobile menu before links wrap. */
+.mobile-nav {
+  display: none;
+  position: relative;
+}
+
+.mobile-nav summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mobile-nav summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-nav[open] summary {
+  background: var(--surface-soft);
+  border-color: var(--field-border);
+}
+
+.mobile-nav-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+}
+
+.mobile-nav-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mobile-nav-menu a:hover,
+.mobile-nav-menu a:focus-visible {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
 @media (max-width: 1000px) {
   .site-nav { gap: 16px; }
 }
 /* Tablets: drop the two links the footer also carries so the rest fit on one line. */
 @media (max-width: 920px) {
-  .site-nav a[href="/email-signature-examples"],
-  .site-nav a[href="/health-check"] { display: none; }
+  .site-nav > a[href="/email-signature-examples"],
+  .site-nav > a[href="/health-check"] { display: none; }
 }
 @media (max-width: 760px) {
-  .site-nav a:not(.nav-cta) { display: none; }
+  .site-nav { gap: 8px; }
+  .site-nav > a:not(.nav-cta) { display: none; }
+  .mobile-nav { display: block; }
 }
 @media (max-width: 420px) {
   .site-logo { white-space: normal; line-height: 1.2; }

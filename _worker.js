@@ -33,6 +33,7 @@ const SHORTCUT_REDIRECTS = Object.freeze({
   '/app': '/generator',
   '/create': '/generator',
   '/generate': '/generator',
+  '/blog': '/blog/',
 });
 const REMOVED_SEO_PATH = /^\/seo\/(?:email-signature-for-[a-z0-9-]+|email-signature-generator-for-yahoo-mail)(?:\.html)?$/;
 
@@ -1036,7 +1037,7 @@ function addSecurityHeaders(response, options = {}) {
 
 // A real page rather than bare text, so a mistyped or retired URL still leads
 // visitors back to the generator and guides. noindex keeps it out of search.
-const NOT_FOUND_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Email Signature Generator</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/css/styles.css"></head><body><main id="main-content" style="max-width:640px;margin:0 auto;padding:80px 24px;text-align:center"><h1>Page not found</h1><p style="color:var(--text-secondary);margin:16px 0 32px">That page doesn't exist or has moved.</p><p><a class="btn btn-primary" href="/generator">Create your signature</a></p><p style="margin-top:24px"><a href="/">Home</a> &middot; <a href="/email-signature-examples">Examples</a> &middot; <a href="/blog/">Guides</a> &middot; <a href="/health-check">Health check</a></p></main></body></html>`;
+const NOT_FOUND_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Email Signature Generator</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/css/styles.css"></head><body><main id="main-content" style="max-width:640px;margin:0 auto;padding:80px 24px;text-align:center"><h1>Page not found</h1><p style="color:var(--text-secondary);margin:16px 0 32px">That page doesn't exist or has moved.</p><p><a class="btn btn-primary" href="/generator">Create your signature</a></p><p style="margin-top:24px"><a href="/">Home</a> &middot; <a href="/email-signature-templates">Templates</a> &middot; <a href="/email-signature-examples">Examples</a> &middot; <a href="/bulk">Teams</a> &middot; <a href="/blog/">Guides</a> &middot; <a href="/health-check">Health check</a></p></main></body></html>`;
 
 function notFoundResponse() {
   return new Response(NOT_FOUND_HTML, {
@@ -1066,6 +1067,8 @@ const PUBLIC_ROOT_ASSETS = new Set([
   '/brand-extractor.html',
   '/bulk.html',
   '/connect-agent.html',
+  '/about.html',
+  '/contact.html',
   '/privacy.html',
   '/favicon.svg',
   '/robots.txt',
@@ -1466,6 +1469,20 @@ async function healthResponse(env) {
 
 async function handleRequest(request, env, ctx) {
     const url = new URL(request.url);
+
+    // Enforce HTTPS with a single 301 on public hosts so plain HTTP never serves
+    // duplicate 200 OK pages alongside HTTPS.
+    if (
+      url.protocol === 'http:' &&
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      url.hostname !== 'localhost' &&
+      url.hostname !== '127.0.0.1' &&
+      url.hostname !== '[::1]'
+    ) {
+      const httpsUrl = new URL(url.toString());
+      httpsUrl.protocol = 'https:';
+      return new Response(null, { status: 301, headers: { Location: httpsUrl.toString() } });
+    }
 
     const discovery = await agentDiscoveryResponse(request);
     if (discovery) {
@@ -2206,6 +2223,20 @@ async function handleRequest(request, env, ctx) {
     }
 
     // ── Static Asset Serving ─────────────────────────────────────────────────
+    // Redirect trailing slashes on clean HTML routes (except '/' and '/blog/')
+    // to their canonical path so backlinks with trailing slashes do not 404.
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      url.pathname.length > 1 &&
+      url.pathname.endsWith('/') &&
+      url.pathname !== '/blog/'
+    ) {
+      const stripped = url.pathname.replace(/\/+$/, '');
+      if (stripped && !/\.[A-Za-z0-9]+$/.test(stripped) && isPublicStaticAssetPath(`${stripped}.html`)) {
+        return permanentRedirect(url, stripped);
+      }
+    }
+
     if ((request.method !== 'GET' && request.method !== 'HEAD') || !isPublicStaticAssetPath(url.pathname)) {
       return notFoundResponse();
     }
@@ -2240,6 +2271,13 @@ async function handleRequest(request, env, ctx) {
       newHeaders.set('Cache-Control', 'no-store, private');
       newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
       newHeaders.set('Content-Security-Policy', "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    } else if (response.status === 200 && /^\/(?:css|js|assets)\//.test(url.pathname)) {
+      newHeaders.set(
+        'Cache-Control',
+        url.searchParams.has('v')
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=86400, stale-while-revalidate=604800'
+      );
     }
     if (response.status === 200 && (response.headers.get('Content-Type') || '').includes('text/html')) {
       newHeaders.append('Link', agentDiscoveryLinks());

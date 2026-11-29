@@ -28,19 +28,25 @@
     trackCheckoutLink(checkoutButton, 'home-pro');
   }
 
-  // The team pack shows only once its Stripe link exists.
+  // The team pack renders statically for search crawlers and hides in sandbox
+  // when SiteFacts.teamPaymentLink is empty.
   var teamOffer = document.getElementById('teamOffer');
-  if (teamOffer && window.SiteFacts && window.SiteFacts.teamPaymentLink) {
+  if (teamOffer && window.SiteFacts) {
     var facts = window.SiteFacts;
-    document.getElementById('teamOfferLink').href = facts.teamPaymentLink;
-    trackCheckoutLink(document.getElementById('teamOfferLink'), 'home-team');
-    teamOffer.querySelectorAll('[data-team-price]').forEach(function (el) { el.textContent = facts.teamPrice.display; });
-    teamOffer.querySelectorAll('[data-team-seats]').forEach(function (el) { el.textContent = String(facts.teamSeats); });
-    teamOffer.querySelectorAll('[data-team-threshold]').forEach(function (el) { el.textContent = String(facts.bulkIndividualMaxRows + 1); });
-    teamOffer.querySelectorAll('[data-bulk-limit]').forEach(function (el) { el.textContent = String(facts.bulkMaxRows); });
-    document.getElementById('teamOfferLink').setAttribute('aria-label', 'Buy the team pack for ' + facts.teamPrice.display);
-    document.getElementById('pricingGrid').classList.remove('pricing-grid-single');
-    teamOffer.hidden = false;
+    if (facts.teamPaymentLink) {
+      document.getElementById('teamOfferLink').href = facts.teamPaymentLink;
+      trackCheckoutLink(document.getElementById('teamOfferLink'), 'home-team');
+      teamOffer.querySelectorAll('[data-team-price]').forEach(function (el) { el.textContent = facts.teamPrice.display; });
+      teamOffer.querySelectorAll('[data-team-seats]').forEach(function (el) { el.textContent = String(facts.teamSeats); });
+      teamOffer.querySelectorAll('[data-team-threshold]').forEach(function (el) { el.textContent = String(facts.bulkIndividualMaxRows + 1); });
+      teamOffer.querySelectorAll('[data-bulk-limit]').forEach(function (el) { el.textContent = String(facts.bulkMaxRows); });
+      document.getElementById('teamOfferLink').setAttribute('aria-label', 'Buy the team pack for ' + facts.teamPrice.display);
+      document.getElementById('pricingGrid').classList.remove('pricing-grid-single');
+      teamOffer.hidden = false;
+    } else {
+      document.getElementById('pricingGrid').classList.add('pricing-grid-single');
+      teamOffer.hidden = true;
+    }
   }
 
   if (window.SiteFacts && window.SiteFacts.contactEmail) {
@@ -137,7 +143,7 @@
       data.ctaImageWidth = s.ctaImage.width;
       data.ctaImageHeight = s.ctaImage.height;
     }
-    return TEMPLATES[s.id].render(data, s.style);
+    return TEMPLATES[s.id].render(data, s.style).replace(/<img\b/g, '<img loading="lazy" decoding="async"');
   }
 
   // Build slides and dots

@@ -204,13 +204,19 @@
         "q": "Can I put my RN licence number in my signature?",
         "a": "You can, and some employers or roles ask for it, but most nurses do not need to. If you add it, the generator's compliance fields place it in small print under your contact details."
       }
+    ],
+    "related": [
+      {
+        "href": "/seo/medical-student-email-signature",
+        "label": "Medical student email signature"
+      }
     ]
   },
   {
     "slug": "lawyer-email-signature",
     "label": "Lawyer",
     "seoTitle": "Lawyer Email Signature: Examples, Disclaimers and Bar Details",
-    "metaDescription": "Lawyer and attorney email signature examples with firm details, bar admission and a confidentiality notice. See what to include and build yours from your firm's website.",
+    "metaDescription": "Lawyer email signature examples with firm details, bar admission, and a concise confidentiality notice. Build yours from your firm website.",
     "heading": "Lawyer Email Signature Examples",
     "shortAnswer": "A lawyer's email signature should show your name, title, firm, direct phone and office address, and your bar admissions if your jurisdiction expects them. A short confidentiality notice is common, but keep it under three lines and check your state's advertising rules, since some require extra wording on marketing emails.",
     "description": "Clients judge a firm by small details, and the signature is one of the few things they see on every email. A good lawyer's signature is formal, easy to read on a phone and short enough that the confidentiality notice does not outweigh the message.",
@@ -303,13 +309,19 @@
         "q": "What is the best email signature format for a law firm?",
         "a": "A formal layout with name, title, firm, direct line, office address and one link to the firm's website. Use the firm's colour sparingly, avoid images other than the logo, and keep any notice to two or three lines."
       }
+    ],
+    "related": [
+      {
+        "href": "/seo/law-student-email-signature",
+        "label": "Law student email signature"
+      }
     ]
   },
   {
     "slug": "graduate-student-email-signature",
     "label": "Graduate student",
-    "seoTitle": "Graduate Student Email Signature: Examples for Master's and Grad School",
-    "metaDescription": "Graduate student email signature examples for master's students, research assistants and teaching assistants. See what to include, how to write your degree, and what to leave out.",
+    "seoTitle": "Graduate Student Email Signature: Master's Examples",
+    "metaDescription": "Graduate student email signature examples for master's students, TAs, and RAs. See how to write your degree in progress and what to leave out.",
     "heading": "Graduate Student Email Signature Examples",
     "shortAnswer": "A graduate student email signature should show your full name, your degree and field written as a candidate or student (for example MS Candidate, Mechanical Engineering), your department and university, and one way to reach you. Add your assistantship title if you email as a TA or RA, and leave the degree letters off your name until the degree is awarded.",
     "description": "Grad students email professors, students they teach, collaborators at other universities and employers, sometimes in the same afternoon. A good signature tells each of them what you study and in what capacity you are writing, in three or four lines.",
@@ -331,6 +343,14 @@
       {
         "href": "/seo/phd-student-email-signature",
         "label": "PhD student email signature examples"
+      },
+      {
+        "href": "/seo/law-student-email-signature",
+        "label": "Law student email signature"
+      },
+      {
+        "href": "/seo/medical-student-email-signature",
+        "label": "Medical student email signature"
       }
     ],
     "include": [
@@ -652,7 +672,7 @@
     "slug": "law-student-email-signature",
     "label": "Law student",
     "seoTitle": "Law Student Email Signature: J.D. Candidate Examples",
-    "metaDescription": "Law student email signature examples for J.D. candidates, journal editors and summer associates. See what to include and why to leave off Esq. until you are admitted.",
+    "metaDescription": "Law student email signature examples for J.D. candidates, journal editors, and summer associates. See what to include and why to omit Esq.",
     "heading": "Law Student Email Signature Examples",
     "shortAnswer": "A law student email signature should show your full name, J.D. Candidate with your class year, your law school, and your email and phone. Add one journal, moot court or clinic role if it matters to the reader. Do not use Esq., Attorney or anything that suggests you are admitted to practice.",
     "description": "Law students write to professors, recruiters, judges' chambers and practising lawyers, and those readers notice small things. A plain, accurate signature shows your school and class year and makes no claim to a licence you do not have yet.",

@@ -44,6 +44,28 @@ const SEO_DIR = path.join(__dirname, 'seo');
 const SITE_URL = SITE_FACTS.origin;
 // socialImageUrl carries a cache-busting version once site-facts defines it.
 const SOCIAL_IMAGE = SITE_FACTS.socialImageUrl || `${SITE_URL}/assets/og-image.png`;
+const LOGO_IMAGE = SITE_FACTS.logoUrl || `${SITE_URL}/assets/logo-512.png`;
+const OPERATOR = SITE_FACTS.operator || {
+  name: 'Brighter Day Software',
+  legalName: 'Brighter Day Software Pty Ltd',
+  url: 'https://brighterdaysoftware.com',
+};
+const AUTHOR_ORG = Object.freeze({
+  '@type': 'Organization',
+  name: OPERATOR.name,
+  legalName: OPERATOR.legalName,
+  url: OPERATOR.url,
+});
+const PUBLISHER_ORG = Object.freeze({
+  '@type': 'Organization',
+  name: OPERATOR.name,
+  legalName: OPERATOR.legalName,
+  url: OPERATOR.url,
+  logo: { '@type': 'ImageObject', url: LOGO_IMAGE, width: 512, height: 512 },
+});
+const FONT_LINKS = `  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">`;
 const PRICE = SITE_FACTS.proPrice.displayWithCurrency;
 const PRICE_SHORT = SITE_FACTS.proPrice.display;
 const TEAM_PRICE = SITE_FACTS.teamPrice.displayWithCurrency;
@@ -211,12 +233,14 @@ function comparisonPageHTML(entry, allCompetitors = [entry]) {
     ],
     relatedLinks: [
       { href: '/generator', label: 'Email signature generator', description: 'type your website and see your signature' },
+      { href: '/bulk', label: 'Bulk email signature generator', description: `one shared design for teams, up to ${SITE_FACTS.bulkMaxRows} staff in a ZIP` },
+      { href: '/brand-extractor', label: 'Website brand colour and logo extractor', description: 'pull hex codes and logos from any site free' },
       { href: '/#pricing', label: 'Pricing', description: `${PRICE} once, no subscription` },
       { href: '/email-signature-templates', label: `All ${TEMPLATE_COUNT} templates`, description: 'every design with its export size' },
       { href: '/email-signature-examples', label: 'Email signature examples', description: 'finished signatures by role' },
       { href: '/health-check', label: 'Signature health check', description: 'test any signature for Gmail, Outlook and dark mode' },
-      { href: '/seo/email-signature-generator-for-gmail', label: 'Gmail signature guide', description: 'install and troubleshoot in Gmail' },
-      { href: '/seo/email-signature-generator-for-outlook', label: 'Outlook signature guide', description: 'install in Outlook for Windows, Mac and the web' },
+      { href: '/seo/email-signature-generator-for-gmail', label: 'Gmail email signature generator', description: 'build Gmail-safe HTML signatures and fix dark-mode issues' },
+      { href: '/seo/email-signature-generator-for-outlook', label: 'Outlook email signature generator', description: 'table-safe HTML for Outlook on Windows, Mac and the web' },
     ],
     faqs: competitor.faqs,
   });
@@ -241,8 +265,8 @@ function pageHTML({ url, title, metaDesc, h1, slug, intro, shortAnswer, datePubl
     "datePublished": datePublished,
     "dateModified": dateModified,
     "image": SOCIAL_IMAGE,
-    "author": { "@type": "Organization", "name": "Email Signature Generator", "url": `${SITE_URL}/` },
-    "publisher": { "@type": "Organization", "name": "Email Signature Generator", "url": `${SITE_URL}/` },
+    "author": AUTHOR_ORG,
+    "publisher": PUBLISHER_ORG,
     "mainEntityOfPage": { "@type": "WebPage", "@id": url },
     "inLanguage": "en"
   });
@@ -315,7 +339,7 @@ function pageHTML({ url, title, metaDesc, h1, slug, intro, shortAnswer, datePubl
           </tbody>
         </table>
       </div>
-      <p class="comparison-note">${escapeHtml(comparison.label)} details checked on <time datetime="${escapeHtml(comparison.checkedOn)}">${escapeHtml(formatLongDate(comparison.checkedOn))}</time> from ${comparison.sources.map(source => `<a href="${escapeHtml(source.url)}" rel="nofollow noopener" target="_blank">${escapeHtml(source.label)}</a>`).join(' and ')}. Prices and features change, so check their site before you decide.</p>
+      <p class="comparison-note"><strong>How we compared:</strong> ${escapeHtml(comparison.label)} details checked on <time datetime="${escapeHtml(comparison.checkedOn)}">${escapeHtml(formatLongDate(comparison.checkedOn))}</time> directly against ${comparison.sources.map(source => `<a href="${escapeHtml(source.url)}" rel="nofollow noopener" target="_blank">${escapeHtml(source.label)}</a>`).join(' and ')} on price, branding setup, templates, hosting, installation, account requirements, and team rollout. No affiliate links &mdash; Email Signature Generator is built by <a href="/about">${escapeHtml(OPERATOR.name)}</a>. Prices and features change, so check their site before you decide.</p>
     </section>` : '';
 
   const ctaActionHTML = brandForm ? `<form class="seo-brand-form" action="/generator" method="get">
@@ -373,6 +397,7 @@ ${dateModified ? `  <!-- Article Schema -->
   ${faqSchema}
   </script>
 
+${FONT_LINKS}
   <link rel="stylesheet" href="../css/styles.css">
   <style>
     .seo-page { max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
@@ -436,7 +461,7 @@ ${siteHeaderHTML()}
     </nav>
 
     <h1>${escapeHtml(h1)}</h1>
-${dateModified ? `    <p class="post-meta">By Email Signature Generator · Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(formatLongDate(dateModified))}</time></p>
+${dateModified ? `    <p class="post-meta">By <a href="/about">${escapeHtml(OPERATOR.name)}</a> · Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(formatLongDate(dateModified))}</time></p>
 ` : ''}${shortAnswer ? `    <p class="short-answer"><strong>The short answer:</strong> ${escapeHtml(shortAnswer)}</p>
 ` : ''}    <p class="intro">${escapeHtml(intro)}</p>
 ${comparisonHTML}
@@ -532,8 +557,9 @@ const FOOTER_LINKS = [
   { href: '/blog/', label: 'Guides' },
   { href: '/bulk', label: 'Teams &amp; Bulk' },
   { href: '/#pricing', label: 'Pricing' },
+  { href: '/about', label: 'About' },
   { href: '/privacy', label: 'Privacy &amp; Terms' },
-  { href: `mailto:${SITE_FACTS.contactEmail}`, label: 'Contact' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 function siteHeaderHTML() {
@@ -547,6 +573,14 @@ function siteHeaderHTML() {
     </a>
     <nav class="site-nav" aria-label="Main navigation">
 ${NAV_LINKS.map(link => `      <a href="${link.href}">${link.label}</a>`).join('\n')}
+      <details class="mobile-nav">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="mobile-nav-menu">
+${NAV_LINKS.map(link => `          <a href="${link.href}">${link.label}</a>`).join('\n')}
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </div>
+      </details>
       <a href="/generator" class="nav-cta">Create Signature</a>
     </nav>
   </header>`;
@@ -555,7 +589,7 @@ ${NAV_LINKS.map(link => `      <a href="${link.href}">${link.label}</a>`).join('
 function siteFooterHTML() {
   return `  <!-- Footer -->
   <footer class="site-footer" role="contentinfo">
-    <p>&copy; 2026 emailsignaturegenerator.ai — No subscriptions. No lock-in. Just great signatures.</p>
+    <p>&copy; 2026 emailsignaturegenerator.ai &mdash; Built by <a href="${escapeHtml(OPERATOR.url)}" rel="noopener">${escapeHtml(OPERATOR.name)}</a>. No subscriptions. No lock-in.</p>
     <p style="margin-top: 8px;">
 ${FOOTER_LINKS.map(link => `      <a href="${link.href}">${link.label}</a>`).join('\n      &nbsp;&middot;&nbsp;\n')}
     </p>
@@ -595,6 +629,7 @@ function shellHTML({ url, title, metaDesc, schemas, css, body, bodyClass, script
 
 ${schemaHTML}
 
+${FONT_LINKS}
   <link rel="stylesheet" href="/css/styles.css">
   <style>
 ${SHELL_CSS}${css || ''}
@@ -611,7 +646,7 @@ ${body}
   </main>
 
 ${siteFooterHTML()}
-${(scripts || []).map(src => `\n  <script src="${src}"></script>`).join('')}
+${(scripts || []).map(src => `\n  <script src="${src}" defer></script>`).join('')}
 </body>
 </html>`;
 
@@ -695,7 +730,16 @@ function stripLinks(html) {
 function renderSpecimen(templateId, data, style, compliance) {
   const template = TEMPLATES[templateId];
   if (!template) throw new Error(`Unknown template ${templateId}`);
-  return stripLinks(core.buildSignatureHtml({ template, data, style, compliance: compliance || null }));
+  return stripLinks(core.buildSignatureHtml({ template, data, style, compliance: compliance || null }))
+    .replace(/<img\b([^>]*)>/gi, (match, attrs) => {
+      let next = attrs;
+      if (next.includes('sample-logo.svg') && !/\bwidth=/.test(next)) {
+        next += ' width="120" height="32"';
+      }
+      if (!/\bloading=/.test(next)) next += ' loading="lazy"';
+      if (!/\bdecoding=/.test(next)) next += ' decoding="async"';
+      return `<img${next}>`;
+    });
 }
 
 // The character count a client would store, measured on the exportable HTML
@@ -828,7 +872,7 @@ ${rows.map(({ template, features }) => `            <tr><td><a href="${TEMPLATE_
 function templateHubHTML(templates) {
   const url = `${SITE_URL}${TEMPLATE_HUB_PATH}`;
   const title = `${TEMPLATE_COUNT} Email Signature Templates for Gmail and Outlook`;
-  const metaDesc = `Browse ${TEMPLATE_COUNT} HTML email signature templates rendered live: professional, minimal, creative, social, sales and industry designs. Customise any of them free, then pay ${PRICE} once.`;
+  const metaDesc = `Browse ${TEMPLATE_COUNT} HTML email signature templates rendered live for Gmail, Outlook, and Apple Mail. Preview free, then pay ${PRICE} once.`;
   const categories = CATEGORIES.filter(category => category.id !== 'all');
 
   const faqs = [
@@ -852,7 +896,7 @@ ${inCategory.map(template => `        <article class="gallery-card">
             <p>${escapeHtml(template.summary)}</p>
             <div class="gallery-card-links">
               <a href="/generator?template=${template.id}">Use this template</a>
-              <a href="${TEMPLATE_HUB_PATH}/${template.id}" aria-label="${escapeHtml(template.name)} template details">Details</a>
+              <a href="${TEMPLATE_HUB_PATH}/${template.id}">${escapeHtml(template.name)} template details</a>
             </div>
           </div>
         </article>`).join('\n')}
@@ -878,9 +922,9 @@ ${inCategory.map(template => `        <article class="gallery-card">
     </nav>
 
     <h1>${TEMPLATE_COUNT} Email Signature Templates</h1>
-    <p class="post-meta">By Email Signature Generator · Updated <time datetime="${GALLERY_DATE}">${formatLongDate(GALLERY_DATE)}</time></p>
+    <p class="post-meta">By <a href="/about">${escapeHtml(OPERATOR.name)}</a> · Updated <time datetime="${GALLERY_DATE}">${formatLongDate(GALLERY_DATE)}</time></p>
     <p class="short-answer"><strong>The short answer:</strong> Pick a template by what the reader should do next. Professional and minimal layouts suit most office jobs, sales templates add a booking button, social templates make your profiles bigger, and industry templates put the phone number or a booking link first. Every template below is the real HTML the generator exports, shown with sample details.</p>
-    <p class="lede">Each design uses table-based HTML and inline styles built for Gmail, Outlook, Apple Mail and Yahoo Mail. Open any template in the generator, type your website to bring in your logo and colours, and see your own signature in seconds.</p>
+    <p class="lede">Each design uses table-based HTML and inline styles built for Gmail, Outlook, Apple Mail and Yahoo Mail. Open any template in the generator (or test our <a href="/brand-extractor">website brand colour and logo extractor</a> first) to bring in your logo and colours in seconds.</p>
 
     <ul class="category-jump" aria-label="Jump to a category">
 ${categories.map(category => `      <li><a href="#${category.id}">${escapeHtml(category.name)}</a></li>`).join('\n')}
@@ -925,13 +969,23 @@ function templatePageHTML(template, templates) {
   const url = `${SITE_URL}${TEMPLATE_HUB_PATH}/${template.id}`;
   const category = categoryName(template.category);
   const title = `${template.name} Email Signature Template (${category}) | Gmail & Outlook`;
-  const metaDesc = `${template.summary} See the ${template.name} email signature template rendered live and customise it with your own logo and colours.`;
+  const metaDesc = `${template.name} email signature template (${category}): live preview with and without photo, HTML size, and Gmail/Outlook setup. Free preview, ${PRICE} once.`;
   const features = templateFeatures(template.id);
   const brandStyle = { primaryColor: '#0E5A8A', secondaryColor: '#F2A93B', ctaText: 'Book a meeting', ctaUrl: 'https://example.com' };
   const altStyle = { primaryColor: '#15803D', secondaryColor: '#0EA5E9', ctaText: 'Book a call', ctaUrl: 'https://example.com', photoShape: 'rounded' };
-  const related = templates.filter(other => other.category === template.category && other.id !== template.id)
-    .concat(templates.filter(other => other.category !== template.category && other.id !== template.id))
-    .slice(0, 6);
+  // Rotate through neighbours in the same category and across the full list so
+  // every template receives balanced incoming internal links (no starved leaves).
+  const sameCategory = templates.filter(other => other.category === template.category);
+  const catIdx = sameCategory.findIndex(other => other.id === template.id);
+  const rotatedSame = catIdx >= 0
+    ? sameCategory.slice(catIdx + 1).concat(sameCategory.slice(0, catIdx))
+    : [];
+  const allIdx = templates.findIndex(other => other.id === template.id);
+  const rotatedOther = (allIdx >= 0
+    ? templates.slice(allIdx + 1).concat(templates.slice(0, allIdx))
+    : templates
+  ).filter(other => other.category !== template.category);
+  const related = rotatedSame.concat(rotatedOther).slice(0, 6);
 
   const faqs = [
     { q: `Does the ${template.name} template work in Gmail and Outlook?`, a: `Yes. The ${template.name} template is table-based HTML with inline styles, designed for Gmail, Outlook, Apple Mail and Yahoo Mail. Rendering varies by client, so send yourself a test email after installing it.` },
@@ -980,7 +1034,7 @@ function templatePageHTML(template, templates) {
       <ul class="guide-list">
 ${template.bestFor.map(item => `        <li>${escapeHtml(item)}</li>`).join('\n')}
       </ul>
-      <p>${escapeHtml(template.notes)}</p>
+      <p>${escapeHtml(template.notes)}${template.id === 'realestate' ? ' See compliant brokerage and licence examples in our <a href="/seo/real-estate-agent-email-signature">real estate agent email signature</a> guide.' : ''}</p>
     </section>
 
     <section aria-labelledby="details">
@@ -1083,8 +1137,8 @@ function professionPageHTML(entry) {
     datePublished: entry.datePublished,
     dateModified: entry.dateModified,
     image: SOCIAL_IMAGE,
-    author: { '@type': 'Organization', name: 'Email Signature Generator', url: `${SITE_URL}/` },
-    publisher: { '@type': 'Organization', name: 'Email Signature Generator', url: `${SITE_URL}/` },
+    author: AUTHOR_ORG,
+    publisher: PUBLISHER_ORG,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     inLanguage: 'en',
   };
@@ -1094,7 +1148,7 @@ function professionPageHTML(entry) {
     </nav>
 
     <h1>${escapeHtml(entry.heading)}</h1>
-    <p class="post-meta">By Email Signature Generator · Updated <time datetime="${entry.dateModified}">${formatLongDate(entry.dateModified)}</time></p>
+    <p class="post-meta">By <a href="/about">${escapeHtml(OPERATOR.name)}</a> · Updated <time datetime="${entry.dateModified}">${formatLongDate(entry.dateModified)}</time></p>
     <p class="short-answer"><strong>The short answer:</strong> ${escapeHtml(entry.shortAnswer)}</p>
     <p class="lede">${escapeHtml(entry.description)}</p>
 
@@ -1211,7 +1265,7 @@ function brandExtractorHTML() {
         <li>Colours come from the theme colour, the web app manifest and a ranking of the colours used in the page's CSS, ignoring greys.</li>
         <li>The phone number comes from structured data or the first tap-to-call link, and social links from links to LinkedIn, Instagram, Facebook and Google reviews.</li>
       </ol>
-      <p>In our test of ${BRAND_TEST.sites} public websites on ${formatLongDate(BRAND_TEST.date)}, every lookup answered within ${BRAND_TEST.maxSeconds} seconds, with a median under half a second. It found a logo on ${BRAND_TEST.logos} of the ${BRAND_TEST.sites} sites and brand colours on ${BRAND_TEST.colours}. Sites that block automated visits, or draw their branding with JavaScript, return less.</p>
+      <p>In our test of ${BRAND_TEST.sites} public websites on ${formatLongDate(BRAND_TEST.date)}, every lookup answered within ${BRAND_TEST.maxSeconds} seconds, with a median under half a second. It found a logo on ${BRAND_TEST.logos} of the ${BRAND_TEST.sites} sites and brand colours on ${BRAND_TEST.colours}. Sites that block automated visits, or draw their branding with JavaScript, return less. Once you have your logo, see our guide on how to <a href="/blog/email-signature-with-logo">add a logo to your email signature</a> at email-safe dimensions.</p>
     </section>
 
     <section aria-labelledby="privacy">
@@ -1312,8 +1366,8 @@ function generatorComparisonHTML(entry, competitors = []) {
     datePublished: entry.datePublished,
     dateModified: entry.dateModified,
     image: SOCIAL_IMAGE,
-    author: { '@type': 'Organization', name: 'Email Signature Generator', url: `${SITE_URL}/` },
-    publisher: { '@type': 'Organization', name: 'Email Signature Generator', url: `${SITE_URL}/` },
+    author: AUTHOR_ORG,
+    publisher: PUBLISHER_ORG,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     inLanguage: 'en',
   };
@@ -1325,7 +1379,7 @@ function generatorComparisonHTML(entry, competitors = []) {
     </nav>
 
     <h1>${escapeHtml(entry.heading)}</h1>
-    <p class="post-meta">By Email Signature Generator · Prices checked <time datetime="${entry.checkedOn}">${formatLongDate(entry.checkedOn)}</time></p>
+    <p class="post-meta">By <a href="/about">${escapeHtml(OPERATOR.name)}</a> · Prices checked <time datetime="${entry.checkedOn}">${formatLongDate(entry.checkedOn)}</time></p>
     <p class="short-answer"><strong>The short answer:</strong> ${escapeHtml(entry.shortAnswer)}</p>
     <p class="lede">${escapeHtml(entry.intro)}</p>
 
@@ -1362,7 +1416,7 @@ ${entry.tools.map(tool => `      <article class="tool-brief${tool.self ? ' is-se
         <h3>${escapeHtml(tool.name)}</h3>
         <p><strong>Best for:</strong> ${escapeHtml(tool.bestFor)}</p>
         <p><strong>Limits:</strong> ${escapeHtml(tool.limits)}</p>
-        ${tool.self ? `<p><a href="/generator">Try it with your website</a> · <a href="/#pricing">Pricing</a></p>` : `${comparisonFor(tool) ? `<p><a href="/seo/${comparisonFor(tool).slug}">${escapeHtml(comparisonFor(tool).compareLabel)} compared with this generator</a></p>
+        ${tool.self ? `<p><a href="/generator">Try it with your website</a> · <a href="/bulk">Bulk email signature generator</a> · <a href="/#pricing">Pricing</a></p>` : `${comparisonFor(tool) ? `<p><a href="/seo/${comparisonFor(tool).slug}">${escapeHtml(comparisonFor(tool).compareLabel)} compared with this generator</a></p>
         ` : ''}<p class="specimen-caption">Source: ${sourceLinks(tool)}</p>`}
       </article>`).join('\n')}
     </section>
