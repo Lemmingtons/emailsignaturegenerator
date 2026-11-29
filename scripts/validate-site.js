@@ -82,7 +82,7 @@ function checkWorkerBehavior() {
     "  },",
     "};",
     "const assetRequests = [];",
-    "const publicAssets = new Set(['/', '/blog', '/blog/', '/index.html', '/generator.html', '/css/styles.css', '/js/app.js', '/assets/og-image.png', '/assets/blog/student-signature-anatomy.svg', '/datasets/compliance.json', '/blog/index.html', '/blog/email-signature-best-practices.html', '/seo/email-signature-generator-for-gmail.html', '/robots.txt', '/js/brand-tool.js', '/email-signature-templates.html', '/email-signature-templates/classic.html', '/brand-extractor.html']);",
+    "const publicAssets = new Set(['/', '/blog/', '/index.html', '/generator.html', '/about.html', '/contact.html', '/css/styles.css', '/js/app.js', '/assets/og-image.png', '/assets/logo-512.png', '/assets/blog/student-signature-anatomy.svg', '/datasets/compliance.json', '/blog/index.html', '/blog/email-signature-best-practices.html', '/seo/email-signature-generator-for-gmail.html', '/robots.txt', '/js/brand-tool.js', '/email-signature-templates.html', '/email-signature-templates/classic.html', '/brand-extractor.html']);",
     "const limiterKeys = [];",
     "const env = { PRO_SIGNING_SECRET: 'test-secret', STRIPE_WEBHOOK_SECRET: 'whsec_test', STRIPE_PAYMENT_LINK_ID: 'plink_TEST', STRIPE_LIVEMODE: 'false', UPLOADS: bucket, RATE_LIMIT: { limit: async ({ key }) => { limiterKeys.push(key); return { success: true }; } }, ASSETS: { fetch: async (request) => {",
     "  const pathname = new URL(request.url).pathname;",
@@ -403,10 +403,24 @@ function checkWorkerBehavior() {
     "const legacy = await worker.default.fetch(new Request('https://example.com/api/upload', { method: 'POST' }), env);",
     "if (legacy.status !== 410) throw new Error('legacy upload returned ' + legacy.status);",
     // The static binding is reachable only through the explicit public policy.
-    "for (const pathname of ['/', '/blog', '/blog/', '/css/styles.css', '/js/app.js', '/assets/og-image.png', '/assets/blog/student-signature-anatomy.svg', '/datasets/compliance.json', '/robots.txt', '/js/brand-tool.js', '/email-signature-templates', '/email-signature-templates/classic', '/brand-extractor']) {",
+    "for (const pathname of ['/', '/blog/', '/about', '/contact', '/css/styles.css', '/js/app.js', '/assets/og-image.png', '/assets/logo-512.png', '/assets/blog/student-signature-anatomy.svg', '/datasets/compliance.json', '/robots.txt', '/js/brand-tool.js', '/email-signature-templates', '/email-signature-templates/classic', '/brand-extractor']) {",
     "  const publicAsset = await worker.default.fetch(new Request('https://example.com' + pathname), env);",
     "  if (publicAsset.status !== 200) throw new Error('public asset was blocked: ' + pathname);",
     "}",
+    "const httpRedirect = await worker.default.fetch(new Request('http://example.com/generator?site=acme.com'), env);",
+    "if (httpRedirect.status !== 301 || httpRedirect.headers.get('Location') !== 'https://example.com/generator?site=acme.com') throw new Error('http to https redirect failed: ' + httpRedirect.status);",
+    "const localHttp = await worker.default.fetch(new Request('http://localhost/'), env);",
+    "if (localHttp.status !== 200) throw new Error('localhost http should not redirect: ' + localHttp.status);",
+    "const blogRedirect = await worker.default.fetch(new Request('https://example.com/blog'), env);",
+    "if (blogRedirect.status !== 301 || blogRedirect.headers.get('Location') !== 'https://example.com/blog/') throw new Error('/blog redirect failed: ' + blogRedirect.status);",
+    "for (const [slash, clean] of [['/generator/', '/generator'], ['/about/', '/about'], ['/seo/email-signature-generator-for-gmail/', '/seo/email-signature-generator-for-gmail']]) {",
+    "  const slashRedirect = await worker.default.fetch(new Request('https://example.com' + slash), env);",
+    "  if (slashRedirect.status !== 301 || slashRedirect.headers.get('Location') !== 'https://example.com' + clean) throw new Error('trailing slash redirect failed: ' + slash);",
+    "}",
+    "const cssResp = await worker.default.fetch(new Request('https://example.com/css/styles.css'), env);",
+    "if (!(cssResp.headers.get('Cache-Control') || '').includes('max-age=86400')) throw new Error('unversioned static asset missing cache header');",
+    "const cssVerResp = await worker.default.fetch(new Request('https://example.com/css/styles.css?v=1'), env);",
+    "if (!(cssVerResp.headers.get('Cache-Control') || '').includes('immutable')) throw new Error('versioned static asset missing immutable cache header');",
     "for (const [legacy, clean] of [['/index.html', '/'], ['/generator.html', '/generator'], ['/blog/index.html', '/blog/'], ['/blog/email-signature-best-practices.html', '/blog/email-signature-best-practices'], ['/seo/email-signature-generator-for-gmail.html', '/seo/email-signature-generator-for-gmail']]) {",
     "  const legacyResponse = await worker.default.fetch(new Request('https://example.com' + legacy), env);",
     "  if (legacyResponse.status !== 301 || legacyResponse.headers.get('Location') !== 'https://example.com' + clean) throw new Error('legacy HTML redirect failed: ' + legacy);",
@@ -595,7 +609,7 @@ assert(facts.proPrice.currency === 'USD', 'Canonical Pro price currency must be 
 assert(facts.proPrice.displayWithCurrency === 'US$9', 'Canonical Pro price label must identify US dollars');
 assert(!facts.paymentLink.includes('/test_'), 'Non-browser validation must resolve the live payment link');
 const homeJs = fs.readFileSync(fromRoot('js/home.js'), 'utf8');
-assert(landingHtml.includes('<script src="js/site-facts.js"></script>'), 'Landing page must load canonical site facts');
+assert(/<script src="js\/site-facts\.js"(?: defer)?><\/script>/.test(landingHtml), 'Landing page must load canonical site facts');
 assert(landingHtml.includes('<script src="js/home.js" defer></script>'), 'Landing page must load js/home.js');
 assert(homeJs.includes("checkoutButton.href = window.SiteFacts.paymentLink"), 'Landing checkout must use the environment-aware canonical payment link');
 assert(!landingHtml.includes('buy.stripe.com'), 'Landing HTML must not hardcode an environment-specific payment link');
@@ -1273,7 +1287,7 @@ assert(read('sitemap.xml').includes(`<loc>${facts.origin}/bulk</loc>`), 'sitemap
   assert(landingHtml.includes('Secure checkout by Stripe. One-time payment, no subscription. Prices in USD, tax included.'), 'Homepage pricing must carry the Stripe/one-time/tax-included reassurance line');
   assert(landingHtml.includes(`within 14 days of purchase.</p>`) && landingHtml.includes('Refunds are handled case by case: email <a href="mailto:' + facts.contactEmail + '"'), 'Homepage pricing must carry the refund line with the canonical contact email');
   assert(/<summary>Is tax included\?<\/summary>/.test(landingHtml) && landingHtml.includes('"name": "Is tax included?"'), 'Homepage FAQ and FAQPage data must both answer "Is tax included?"');
-  assert(landingHtml.includes('id="teamOffer" hidden') && homeJs.includes('window.SiteFacts.teamPaymentLink'), 'Homepage team card must stay hidden until SiteFacts.teamPaymentLink is set');
+  assert(landingHtml.includes('id="teamOffer"') && homeJs.includes('facts.teamPaymentLink') && homeJs.includes('teamOffer.hidden = true'), 'Homepage team card must stay gated in sandbox when SiteFacts.teamPaymentLink is empty');
   assert((landingHtml.match(/copy your access link in the builder/g) || []).length >= 2, 'Homepage account FAQ must explain the access link in both the visible list and FAQPage data');
   assert(!/purchase (?:confirmation )?email|we(?:'ll| will) email you/i.test(landingHtml + llmsText), 'Do not promise a purchase email until it is switched on');
 }

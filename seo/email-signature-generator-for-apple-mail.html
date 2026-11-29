@@ -35,13 +35,21 @@
   "image": "https://emailsignaturegenerator.ai/assets/og-image.png?v=website-brand-20261025",
   "author": {
     "@type": "Organization",
-    "name": "Email Signature Generator",
-    "url": "https://emailsignaturegenerator.ai/"
+    "name": "Brighter Day Software",
+    "legalName": "Brighter Day Software Pty Ltd",
+    "url": "https://brighterdaysoftware.com"
   },
   "publisher": {
     "@type": "Organization",
-    "name": "Email Signature Generator",
-    "url": "https://emailsignaturegenerator.ai/"
+    "name": "Brighter Day Software",
+    "legalName": "Brighter Day Software Pty Ltd",
+    "url": "https://brighterdaysoftware.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://emailsignaturegenerator.ai/assets/logo-512.png",
+      "width": 512,
+      "height": 512
+    }
   },
   "mainEntityOfPage": {
     "@type": "WebPage",
@@ -131,6 +139,9 @@
 }
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="../css/styles.css">
   <style>
     .seo-page { max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
@@ -200,6 +211,19 @@
       <a href="/blog/">Guides</a>
       <a href="/bulk">Teams</a>
       <a href="/#pricing">Pricing</a>
+      <details class="mobile-nav">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="mobile-nav-menu">
+          <a href="/email-signature-templates">Templates</a>
+          <a href="/email-signature-examples">Examples</a>
+          <a href="/health-check">Health Check</a>
+          <a href="/blog/">Guides</a>
+          <a href="/bulk">Teams</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </div>
+      </details>
       <a href="/generator" class="nav-cta">Create Signature</a>
     </nav>
   </header>
@@ -211,7 +235,7 @@
     </nav>
 
     <h1>Email Signature Generator for Apple Mail</h1>
-    <p class="post-meta">By Email Signature Generator · Updated <time datetime="2026-10-10">10 October 2026</time></p>
+    <p class="post-meta">By <a href="/about">Brighter Day Software</a> · Updated <time datetime="2026-10-10">10 October 2026</time></p>
     <p class="short-answer"><strong>The short answer:</strong> On a Mac, open Mail, choose Mail, Settings, then Signatures. Select the account, add a signature, turn off Always match my default message font, and paste the signature into the editor. iPhone and iPad use a separate signature setting, so set the mobile version there.</p>
     <p class="intro">Build an Apple Mail signature, paste it into the Mac signature editor, and test it in sent email before you rely on it. This guide covers the macOS editor, message-font settings, iPhone and iPad expectations, hosted images, and dark-mode compatibility.</p>
 
@@ -337,8 +361,8 @@
       <h2>Related signature guides</h2>
       <ul class="guide-list">
         <li><a href="/blog/email-signature-best-practices">Email signature best practices</a> — Use this companion guide to simplify the final design.</li>
-        <li><a href="/seo/email-signature-generator-for-gmail">Gmail setup guide</a> — Check the desktop and mobile Gmail workflow.</li>
-        <li><a href="/seo/email-signature-generator-for-outlook">Outlook setup guide</a> — Use this when recipients rely on Outlook.</li>
+        <li><a href="/seo/email-signature-generator-for-gmail">Gmail email signature generator</a> — Check the desktop and mobile Gmail workflow.</li>
+        <li><a href="/seo/email-signature-generator-for-outlook">Outlook email signature generator</a> — Use this when recipients rely on Outlook.</li>
         <li><a href="/email-signature-examples">Email signature examples</a> — Choose a layout before you build.</li>
       </ul>
     </section>
@@ -382,7 +406,7 @@
 
   <!-- Footer -->
   <footer class="site-footer" role="contentinfo">
-    <p>&copy; 2026 emailsignaturegenerator.ai — No subscriptions. No lock-in. Just great signatures.</p>
+    <p>&copy; 2026 emailsignaturegenerator.ai &mdash; Built by <a href="https://brighterdaysoftware.com" rel="noopener">Brighter Day Software</a>. No subscriptions. No lock-in.</p>
     <p style="margin-top: 8px;">
       <a href="/generator">Generator</a>
       &nbsp;&middot;&nbsp;
@@ -402,9 +426,11 @@
       &nbsp;&middot;&nbsp;
       <a href="/#pricing">Pricing</a>
       &nbsp;&middot;&nbsp;
+      <a href="/about">About</a>
+      &nbsp;&middot;&nbsp;
       <a href="/privacy">Privacy &amp; Terms</a>
       &nbsp;&middot;&nbsp;
-      <a href="mailto:info@emailsignaturegenerator.ai">Contact</a>
+      <a href="/contact">Contact</a>
     </p>
   </footer>
 

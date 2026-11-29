@@ -77,6 +77,7 @@ Refunds are handled case by case. Email info@emailsignaturegenerator.ai within 1
 
 ## Contact
 
+- Operator: Brighter Day Software Pty Ltd (brighterdaysoftware.com, ABN 85 682 366 034, New South Wales, Australia)
 - Email: info@emailsignaturegenerator.ai
 - Website: https://emailsignaturegenerator.ai/
 
@@ -89,6 +90,8 @@ Refunds are handled case by case. Email info@emailsignaturegenerator.ai within 1
 - [Health Check](https://emailsignaturegenerator.ai/health-check) — Free email signature checker: paste any HTML to test dark-mode, contrast, Outlook compatibility, trackers, and accessibility
 - [Brand Extractor](https://emailsignaturegenerator.ai/brand-extractor) — Free tool: type any website and get its logo, brand colours as hex codes, company name, phone and social links
 - [Team and Bulk Signatures](https://emailsignaturegenerator.ai/bulk) — Upload a staff spreadsheet, preview one shared design for everyone, and download every signature in a ZIP; team pack and API/MCP access
+- [About](https://emailsignaturegenerator.ai/about) — Built and operated by Brighter Day Software Pty Ltd in New South Wales, Australia
+- [Contact](https://emailsignaturegenerator.ai/contact) — Support, access recovery, refunds, data deletion, and comparison corrections
 - [Privacy & Terms](https://emailsignaturegenerator.ai/privacy) — What is stored, where, and why
 
 ### Email client setup guides

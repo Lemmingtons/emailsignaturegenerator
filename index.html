@@ -50,10 +50,21 @@
     "offers": [
       {
         "@type": "Offer",
-        "name": "Email Signature Generator",
+        "name": "Email Signature Generator (Individual)",
         "price": "9.00",
         "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://emailsignaturegenerator.ai/generator",
         "description": "All 28 templates, full customisation, animated photo effects, hosted photo and logo, CTA buttons, saved signatures, no branding, lifetime access. One-time payment, no subscription. Free to build and preview before buying."
+      },
+      {
+        "@type": "Offer",
+        "name": "Email Signature Generator (Team Pack)",
+        "price": "29.00",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://emailsignaturegenerator.ai/bulk",
+        "description": "One-time payment for teams: 10 editing seats sharing one brand design, bulk spreadsheet-to-ZIP generation for up to 250 staff per batch, and API/MCP access. No subscription."
       }
     ],
     "description": "Type your website and get a professional Gmail or Outlook email signature with your logo, brand colours and social links. Build and preview free, then pay US$9 once."
@@ -173,13 +184,30 @@
     "@type": "Organization",
     "name": "Email Signature Generator",
     "url": "https://emailsignaturegenerator.ai/",
-    "logo": "https://emailsignaturegenerator.ai/favicon.svg",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://emailsignaturegenerator.ai/assets/logo-512.png",
+      "width": 512,
+      "height": 512
+    },
+    "parentOrganization": {
+      "@type": "Organization",
+      "name": "Brighter Day Software",
+      "legalName": "Brighter Day Software Pty Ltd",
+      "url": "https://brighterdaysoftware.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "NSW",
+        "addressCountry": "AU"
+      }
+    },
     "contactPoint": {
       "@type": "ContactPoint",
       "email": "info@emailsignaturegenerator.ai",
-      "contactType": "customer support"
+      "contactType": "customer support",
+      "url": "https://emailsignaturegenerator.ai/contact"
     },
-    "description": "Professional email signature generator. 28 templates, full customisation, one-time payment of US$9. No subscription.",
+    "description": "Professional email signature generator built by Brighter Day Software. 28 templates, full customisation, one-time payment of US$9 for individuals or US$29 for teams. No subscription.",
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
       "name": "Email Signature Templates",
@@ -199,6 +227,9 @@
   }
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/motion.css">
   <style>
@@ -233,6 +264,19 @@
       <a href="/blog/">Guides</a>
       <a href="/bulk">Teams</a>
       <a href="#pricing">Pricing</a>
+      <details class="mobile-nav">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="mobile-nav-menu">
+          <a href="/email-signature-templates">Templates</a>
+          <a href="/email-signature-examples">Examples</a>
+          <a href="/health-check">Health Check</a>
+          <a href="/blog/">Guides</a>
+          <a href="/bulk">Teams</a>
+          <a href="#pricing">Pricing</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </div>
+      </details>
       <a href="/generator" class="nav-cta">Create Signature</a>
     </nav>
   </header>
@@ -463,12 +507,12 @@
           <p>Add, change or remove a signature in new Outlook, classic Outlook, the web and Mac.</p>
         </a>
         <a class="showcase-card guide-card" href="/seo/email-signature-generator-for-gmail" data-reveal>
-          <h3>Gmail signature guide</h3>
-          <p>Install a signature in Gmail settings and fix image, spacing, mobile, and dark-mode problems.</p>
+          <h3>Gmail email signature generator</h3>
+          <p>Build a Gmail-safe HTML signature with hosted images, dark-mode contrast, and 10,000-character checks.</p>
         </a>
         <a class="showcase-card guide-card" href="/seo/email-signature-generator-for-outlook" data-reveal>
-          <h3>Outlook signature guide</h3>
-          <p>Set it up in new Outlook, classic Outlook, Outlook on the web, and Outlook for Mac.</p>
+          <h3>Outlook email signature generator</h3>
+          <p>Create table-safe HTML signatures built for new Outlook, classic Outlook, web, and Mac.</p>
         </a>
         <a class="showcase-card guide-card" href="/seo/email-signature-generator-for-apple-mail" data-reveal>
           <h3>Apple Mail signature guide</h3>
@@ -506,7 +550,7 @@
           <h2>Pay once. No surprises.</h2>
           <p>Build your signature and see exactly how it looks before you pay a cent. Pay once when you're ready to use it.</p>
         </div>
-        <div class="pricing-grid pricing-grid-single" id="pricingGrid" data-reveal-group>
+        <div class="pricing-grid" id="pricingGrid" data-reveal-group>
 
           <div class="pricing-card featured" data-reveal>
             <h3>Everything</h3>
@@ -527,21 +571,21 @@
             <p class="pricing-try-note">Or <a href="/generator">try the builder first</a> — free, no account.</p>
           </div>
 
-          <!-- Shown only when SiteFacts.teamPaymentLink is set (see js/home.js). -->
-          <div class="pricing-card team-card" id="teamOffer" hidden>
+          <!-- Hidden by js/home.js only in sandbox when SiteFacts.teamPaymentLink is empty. -->
+          <div class="pricing-card team-card" id="teamOffer" data-reveal>
             <h3>Team</h3>
-            <div class="price" data-team-price></div>
-            <div class="price-note">One-time, up to <span data-team-seats></span> people. <strong>No subscription.</strong></div>
-            <p class="team-card-for">For teams, or anyone making <span data-team-threshold></span> or more signatures.</p>
+            <div class="price" data-team-price>$29</div>
+            <div class="price-note">One-time, up to <span data-team-seats>10</span> people. <strong>No subscription.</strong></div>
+            <p class="team-card-for">For teams, or anyone making <span data-team-threshold>20</span> or more signatures.</p>
             <ul>
               <li>One shared design: set the brand once, share a link</li>
-              <li><span><span data-team-seats></span> editing seats, each with everything in the single plan</span></li>
-              <li><span>Spreadsheet import: one signature per person, up to <span data-bulk-limit></span> per batch</span></li>
+              <li><span><span data-team-seats>10</span> editing seats, each with everything in the single plan</span></li>
+              <li><span>Spreadsheet import: one signature per person, up to <span data-bulk-limit>250</span> per batch</span></li>
               <li>Every signature downloaded in one ZIP</li>
               <li>API and MCP access for your agents</li>
             </ul>
             <a href="/bulk" class="btn btn-primary" id="teamBulkBtn">Preview your staff list</a>
-            <p class="pricing-try-note">Free to preview. Ready now? <a id="teamOfferLink" href="/bulk">Buy the team pack &mdash; <span data-team-price></span></a></p>
+            <p class="pricing-try-note">Free to preview. Ready now? <a id="teamOfferLink" href="/bulk" aria-label="Buy the team pack for $29">Buy the team pack &mdash; <span data-team-price>$29</span></a></p>
           </div>
 
         </div>
@@ -616,7 +660,7 @@
 
   <!-- ── Footer ── -->
   <footer class="site-footer" role="contentinfo">
-    <p>&copy; 2026 emailsignaturegenerator.ai — No subscriptions. No lock-in. Just great signatures.</p>
+    <p>&copy; 2026 emailsignaturegenerator.ai &mdash; Built by <a href="https://brighterdaysoftware.com" rel="noopener">Brighter Day Software</a>. No subscriptions. No lock-in.</p>
     <p style="margin-top: 8px;">
       <a href="/generator">Generator</a>
       &nbsp;&middot;&nbsp;
@@ -636,14 +680,16 @@
       &nbsp;&middot;&nbsp;
       <a href="#pricing">Pricing</a>
       &nbsp;&middot;&nbsp;
+      <a href="/about">About</a>
+      &nbsp;&middot;&nbsp;
       <a href="/privacy">Privacy &amp; Terms</a>
       &nbsp;&middot;&nbsp;
-      <a href="mailto:info@emailsignaturegenerator.ai">Contact</a>
+      <a href="/contact">Contact</a>
     </p>
   </footer>
 
-  <script src="js/site-facts.js"></script>
-  <script src="js/templates.js"></script>
+  <script src="js/site-facts.js" defer></script>
+  <script src="js/templates.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/motion.js" defer></script>
 </body>

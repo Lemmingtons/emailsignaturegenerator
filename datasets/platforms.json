@@ -2,11 +2,11 @@
   {
     "slug": "gmail",
     "label": "Gmail",
-    "seoTitle": "Gmail Email Signature Generator | Setup and Troubleshooting Guide",
-    "metaDescription": "Create a Gmail email signature, install it in Gmail settings, and fix image, spacing, mobile, and dark-mode problems with this practical guide.",
+    "seoTitle": "Gmail Email Signature Generator | 28 Templates, US$9 Once",
+    "metaDescription": "Build a Gmail-safe HTML email signature from your website in under 2 minutes. 28 templates, hosted images, dark-mode safe, and under Gmail's 10,000-char cap.",
     "heading": "Gmail Email Signature Generator",
-    "description": "Build a professional Gmail signature, paste it into Gmail Settings, and test it before relying on it for client or customer email. This guide focuses on Gmail's signature defaults, hosted images, mobile overrides, and dark-mode behaviour.",
-    "shortAnswer": "Open Gmail on the web, select the gear icon, then See all settings. Scroll to Signature on the General tab, create a signature and paste it into the editor, choose it as the default for new emails and for replies, then select Save Changes. The Gmail apps on Android, iPhone, and iPad use a separate mobile signature setting.",
+    "description": "Generate a Gmail-compatible HTML signature straight from your website's logo and brand colours. Every template stays well under Gmail's 10,000-character limit, uses hosted PNG icons instead of stripped SVGs, and holds contrast in Gmail dark mode.",
+    "shortAnswer": "Type your website into the generator to pull in your logo, brand colours, and social links, pick one of 28 Gmail-safe table layouts, then click Copy HTML and paste into Gmail Settings → See all settings → Signature. For the complete desktop and mobile walkthrough, see our step-by-step Gmail setup guide.",
     "datePublished": "2026-04-13",
     "dateModified": "2026-10-10",
     "installInstructions": [
@@ -81,16 +81,21 @@
       {
         "href": "/blog/how-to-add-email-signature-in-gmail",
         "label": "How to add an email signature in Gmail",
-        "description": "Read the companion Gmail walkthrough."
+        "description": "Step-by-step Gmail desktop and mobile installation walkthrough."
+      },
+      {
+        "href": "/blog/email-signature-with-logo",
+        "label": "Add a logo to your email signature",
+        "description": "Sizing, hosting, and dark-mode tips for Gmail logos."
       },
       {
         "href": "/seo/email-signature-generator-for-outlook",
-        "label": "Outlook setup guide",
-        "description": "Use this when recipients or teammates rely on Outlook."
+        "label": "Outlook email signature generator",
+        "description": "Table-safe HTML when recipients or teammates rely on Outlook."
       },
       {
         "href": "/seo/email-signature-generator-for-apple-mail",
-        "label": "Apple Mail setup guide",
+        "label": "Apple Mail email signature generator",
         "description": "Compare Apple Mail's desktop signature settings."
       },
       {
@@ -118,11 +123,11 @@
   {
     "slug": "outlook",
     "label": "Outlook",
-    "seoTitle": "Outlook Email Signature Generator | Setup and Rendering Guide",
-    "metaDescription": "Create an Outlook email signature and install it in Outlook for Windows, Mac, and the web with practical rendering, image, and spacing advice.",
+    "seoTitle": "Outlook Email Signature Generator | Table-Safe HTML",
+    "metaDescription": "Generate an Outlook-safe HTML email signature from your website. Table-based layouts built for new Outlook, classic Outlook for Windows, Mac, and the web.",
     "heading": "Email Signature Generator for Outlook",
-    "description": "Create an Outlook signature with conservative, email-safe HTML, then set it up in the Outlook version you use. This guide covers web, Windows, and Mac settings, image handling, default signatures, and the layout limits of classic Outlook for Windows.",
-    "shortAnswer": "Check which Outlook you use first. In new Outlook for Windows and Outlook on the web, go to Settings, then Accounts, then Signatures. In classic Outlook for Windows, use File, Options, Mail, then Signatures. In Outlook for Mac, use Outlook, Settings, then Signatures. Paste the signature, set it as the default for new messages and replies, save, and send yourself a test.",
+    "description": "Generate an Outlook signature using conservative, Word-engine-safe HTML tables and inline styles that hold their spacing across classic Outlook for Windows, new Outlook, Outlook on the web, and Outlook for Mac.",
+    "shortAnswer": "Build your signature with our table-based generator (all 28 templates avoid CSS grid, flexbox, and inline SVGs that classic Outlook breaks), click Copy HTML, and paste into Outlook's Signature settings. For version-by-version screenshots and instructions, follow our step-by-step Outlook installation guide.",
     "datePublished": "2026-04-13",
     "dateModified": "2026-10-10",
     "installInstructions": [
@@ -196,16 +201,21 @@
       {
         "href": "/blog/how-to-add-email-signature-in-outlook",
         "label": "How to add an email signature in Outlook",
-        "description": "Read the companion Outlook walkthrough."
+        "description": "Step-by-step setup for new Outlook, classic Outlook, web, and Mac."
+      },
+      {
+        "href": "/bulk",
+        "label": "Bulk email signature generator",
+        "description": "Export matching Outlook-safe signatures for up to 250 staff in one ZIP."
       },
       {
         "href": "/seo/email-signature-generator-for-gmail",
-        "label": "Gmail setup guide",
+        "label": "Gmail email signature generator",
         "description": "Check Gmail defaults, mobile overrides, and dark mode."
       },
       {
         "href": "/seo/email-signature-generator-for-apple-mail",
-        "label": "Apple Mail setup guide",
+        "label": "Apple Mail email signature generator",
         "description": "Use this for native macOS Mail setup."
       },
       {
@@ -315,12 +325,12 @@
       },
       {
         "href": "/seo/email-signature-generator-for-gmail",
-        "label": "Gmail setup guide",
+        "label": "Gmail email signature generator",
         "description": "Check the desktop and mobile Gmail workflow."
       },
       {
         "href": "/seo/email-signature-generator-for-outlook",
-        "label": "Outlook setup guide",
+        "label": "Outlook email signature generator",
         "description": "Use this when recipients rely on Outlook."
       },
       {

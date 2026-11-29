@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Email Signature Checker — Free Health Check &amp; Audit</title>
-  <meta name="description" content="Free email signature checker. Paste your signature HTML and get an instant audit of contrast, Gmail dark mode, Outlook compatibility, tracker pixels, accessibility, and size. Runs in your browser.">
+  <meta name="description" content="Free email signature checker. Paste HTML to audit contrast, Gmail dark mode, Outlook compatibility, trackers, accessibility, and size in your browser.">
   <meta name="robots" content="index, follow">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="canonical" href="https://emailsignaturegenerator.ai/health-check">
@@ -100,6 +100,20 @@
 }
   </script>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://emailsignaturegenerator.ai/" },
+      { "@type": "ListItem", "position": 2, "name": "Email Signature Health Check", "item": "https://emailsignaturegenerator.ai/health-check" }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -121,6 +135,19 @@
       <a href="/blog/">Guides</a>
       <a href="/bulk">Teams</a>
       <a href="/#pricing">Pricing</a>
+      <details class="mobile-nav">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="mobile-nav-menu">
+          <a href="/email-signature-templates">Templates</a>
+          <a href="/email-signature-examples">Examples</a>
+          <a href="/health-check" aria-current="page">Health Check</a>
+          <a href="/blog/">Guides</a>
+          <a href="/bulk">Teams</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </div>
+      </details>
       <a href="/generator" class="nav-cta">Create Signature</a>
     </nav>
   </header>
@@ -343,7 +370,7 @@
 
   <!-- ── Footer ── -->
   <footer class="site-footer" role="contentinfo">
-    <p>&copy; 2026 emailsignaturegenerator.ai — No subscriptions. No lock-in. Just great signatures.</p>
+    <p>&copy; 2026 emailsignaturegenerator.ai &mdash; Built by <a href="https://brighterdaysoftware.com" rel="noopener">Brighter Day Software</a>. No subscriptions. No lock-in.</p>
     <p style="margin-top: 8px;">
       <a href="/generator">Generator</a>
       &nbsp;&middot;&nbsp;
@@ -363,12 +390,14 @@
       &nbsp;&middot;&nbsp;
       <a href="/#pricing">Pricing</a>
       &nbsp;&middot;&nbsp;
+      <a href="/about">About</a>
+      &nbsp;&middot;&nbsp;
       <a href="/privacy">Privacy &amp; Terms</a>
       &nbsp;&middot;&nbsp;
-      <a href="mailto:info@emailsignaturegenerator.ai">Contact</a>
+      <a href="/contact">Contact</a>
     </p>
   </footer>
 
-  <script src="js/health-check.js"></script>
+  <script src="js/health-check.js" defer></script>
 </body>
 </html>

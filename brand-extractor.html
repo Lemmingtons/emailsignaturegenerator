@@ -116,6 +116,9 @@
 }
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="/css/styles.css">
   <style>
     .content-page { max-width: 980px; margin: 0 auto; padding: 40px 24px 80px; }
@@ -202,6 +205,19 @@
       <a href="/blog/">Guides</a>
       <a href="/bulk">Teams</a>
       <a href="/#pricing">Pricing</a>
+      <details class="mobile-nav">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="mobile-nav-menu">
+          <a href="/email-signature-templates">Templates</a>
+          <a href="/email-signature-examples">Examples</a>
+          <a href="/health-check">Health Check</a>
+          <a href="/blog/">Guides</a>
+          <a href="/bulk">Teams</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </div>
+      </details>
       <a href="/generator" class="nav-cta">Create Signature</a>
     </nav>
   </header>
@@ -233,7 +249,7 @@
         <li>Colours come from the theme colour, the web app manifest and a ranking of the colours used in the page's CSS, ignoring greys.</li>
         <li>The phone number comes from structured data or the first tap-to-call link, and social links from links to LinkedIn, Instagram, Facebook and Google reviews.</li>
       </ol>
-      <p>In our test of 12 public websites on 25 October 2026, every lookup answered within 2.6 seconds, with a median under half a second. It found a logo on 10 of the 12 sites and brand colours on 9. Sites that block automated visits, or draw their branding with JavaScript, return less.</p>
+      <p>In our test of 12 public websites on 25 October 2026, every lookup answered within 2.6 seconds, with a median under half a second. It found a logo on 10 of the 12 sites and brand colours on 9. Sites that block automated visits, or draw their branding with JavaScript, return less. Once you have your logo, see our guide on how to <a href="/blog/email-signature-with-logo">add a logo to your email signature</a> at email-safe dimensions.</p>
     </section>
 
     <section aria-labelledby="privacy">
@@ -275,7 +291,7 @@
 
   <!-- Footer -->
   <footer class="site-footer" role="contentinfo">
-    <p>&copy; 2026 emailsignaturegenerator.ai — No subscriptions. No lock-in. Just great signatures.</p>
+    <p>&copy; 2026 emailsignaturegenerator.ai &mdash; Built by <a href="https://brighterdaysoftware.com" rel="noopener">Brighter Day Software</a>. No subscriptions. No lock-in.</p>
     <p style="margin-top: 8px;">
       <a href="/generator">Generator</a>
       &nbsp;&middot;&nbsp;
@@ -295,12 +311,14 @@
       &nbsp;&middot;&nbsp;
       <a href="/#pricing">Pricing</a>
       &nbsp;&middot;&nbsp;
+      <a href="/about">About</a>
+      &nbsp;&middot;&nbsp;
       <a href="/privacy">Privacy &amp; Terms</a>
       &nbsp;&middot;&nbsp;
-      <a href="mailto:info@emailsignaturegenerator.ai">Contact</a>
+      <a href="/contact">Contact</a>
     </p>
   </footer>
 
-  <script src="/js/brand-tool.js"></script>
+  <script src="/js/brand-tool.js" defer></script>
 </body>
 </html>
