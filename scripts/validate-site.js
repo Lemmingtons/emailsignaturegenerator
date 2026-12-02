@@ -459,7 +459,7 @@ function checkWorkerBehavior() {
     "if (missingGuide.status !== 404 || !(await missingGuide.text()).includes('Page not found')) throw new Error('missing public-pattern page did not render the 404 page');",
     "const missingAsset = await worker.default.fetch(new Request('https://example.com/missing.js'), env);",
     "if (missingAsset.status !== 404) throw new Error('missing asset returned ' + missingAsset.status);",
-    "const blockedPaths = ['/AGENTS.md', '/.gitignore', '/package.json', '/package-lock.json', '/_worker.js', '/wrangler.toml', '/_headers', '/_redirects', '/NEXT_STEPS.md', '/test.html', '/generate-pages.js', '/update-sitemap.js', '/automation/send-email.js', '/scripts/validate-site.js', '/templates/private.html', '/datasets/industries.json', '/datasets/competitors.json', '/assets/icon-masks/linkedin.bin', '/js/png-encoder.js', '/js/icon-masks.js', '/js/brand-extract.js', '/.git/config', '/.claude/launch.json', '/.agent/artifacts/review/manifest.json', '/.wrangler/state.json'];",
+    "const blockedPaths = ['/AGENTS.md', '/.gitignore', '/package.json', '/package-lock.json', '/_worker.js', '/wrangler.toml', '/_headers', '/_redirects', '/NEXT_STEPS.md', '/test.html', '/generate-pages.js', '/update-sitemap.js', '/automation/send-email.js', '/scripts/validate-site.js', '/templates/private.html', '/datasets/industries.json', '/datasets/competitors.json', '/assets/icon-masks/linkedin.bin', '/js/png-encoder.js', '/js/icon-masks.js', '/js/brand-extract.js', '/js/oauth.js', '/.git/config', '/.claude/launch.json', '/.agent/artifacts/review/manifest.json', '/.wrangler/state.json'];",
     "for (const pathname of blockedPaths) {",
     "  const before = assetRequests.length;",
     "  const blocked = await worker.default.fetch(new Request('https://example.com' + pathname), env);",
@@ -518,6 +518,7 @@ checkSyntax('js/bulk.js');
 checkSyntax('js/bulk-core.js');
 checkSyntax('js/bulk-spreadsheet-worker.js');
 checkSyntax('js/connect-agent.js');
+checkSyntax('js/oauth-authorize.js');
 checkSyntax('generate-pages.js');
 checkSyntax('update-sitemap.js');
 checkSyntax('scripts/checkout-funnel.js');
@@ -1180,7 +1181,7 @@ assert(/^bucket_name\s*=\s*["']email-sig-photos-sandbox["']$/m.test(sandboxWrang
 assert(/^SANDBOX_MODE\s*=\s*["']true["']$/m.test(sandboxWrangler),
   'Sandbox Worker must emit noindex headers');
 const assetsIgnore = read('.assetsignore');
-for (const privateAsset of ['datasets/competitors.json', 'datasets/templates.json', 'datasets/professions.json', 'datasets/generators.json', '.dev.vars*', 'wrangler*.toml', 'tests/**', 'js/png-encoder.js', 'js/icon-masks.js', 'js/brand-extract.js', 'docs', 'docs/**']) {
+for (const privateAsset of ['datasets/competitors.json', 'datasets/templates.json', 'datasets/professions.json', 'datasets/generators.json', '.dev.vars*', 'wrangler*.toml', 'tests/**', 'js/png-encoder.js', 'js/icon-masks.js', 'js/brand-extract.js', 'js/oauth.js', 'docs', 'docs/**']) {
   assert(assetsIgnore.split(/\r?\n/).includes(privateAsset), `.assetsignore must exclude ${privateAsset}`);
 }
 checkWorkerBehavior();

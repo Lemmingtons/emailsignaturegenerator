@@ -35,11 +35,47 @@ assert.deepEqual((await (await call(request('ping'))).json()).result, {});
 
 let response = await call(request('tools/list'));
 let result = (await response.json()).result;
-assert.deepEqual(result.tools.map((tool) => tool.name), ['list_templates', 'generate_signatures']);
+assert.deepEqual(result.tools.map((tool) => tool.name), ['list_templates', 'generate_signatures', 'extract_brand']);
 assert.equal(result.tools[1].inputSchema.properties.employees.maxItems, globalThis.SiteFacts.bulkMaxRows);
 assert.equal(result.tools[1].inputSchema.additionalProperties, false);
 assert.equal(Object.hasOwn(result.tools[1].inputSchema.properties.defaults.properties, 'fullName'), false);
+assert.equal(result.tools[2].inputSchema.additionalProperties, false);
+assert.deepEqual(result.tools[2].inputSchema.required, ['url']);
 assert.ok(result.tools.every((tool) => tool.annotations.readOnlyHint && !tool.annotations.destructiveHint));
+
+// extract_brand tool checks: unavailable without handler, validates args, enforces scopes, returns compact structured brand data.
+assert.equal((await call(request('tools/call', { name: 'extract_brand', arguments: { url: 'acme.com' } }))).status, 503);
+assert.equal((await (await call(request('tools/call', { name: 'extract_brand', arguments: {} }))).json()).error.code, -32602);
+assert.equal((await (await call(request('tools/call', { name: 'extract_brand', arguments: { url: 'acme.com', extra: true } }))).json()).error.code, -32602);
+const brandOptions = {
+  ...options,
+  extractBrand: async (siteUrl) => ({
+    site: 'https://' + siteUrl + '/',
+    company: 'Acme Co',
+    phone: '+1 555 0100',
+    social: { linkedin: 'https://linkedin.com/company/acme' },
+    colors: { primary: '#0B5FFF', secondary: '#FF8A00' },
+    logo: { detected: true, type: 'image/png', source: 'page-logo', bytes: 1234 },
+  }),
+};
+result = (await (await call(request('tools/call', { name: 'extract_brand', arguments: { url: 'acme.com' } }), {}, brandOptions)).json()).result;
+assert.equal(result.isError, false);
+assert.equal(result.structuredContent.company, 'Acme Co');
+assert.equal(result.structuredContent.logo.detected, true);
+assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
+
+// Scoped tokens enforce least-privilege tool access with 403 insufficient_scope.
+const scopedOptions = {
+  ...brandOptions,
+  authorize: async () => ({ id: 'fixture-owner', maxRows: grantedRows, scopes: ['templates:read'] }),
+};
+assert.equal((await call(request('tools/call', { name: 'list_templates', arguments: {} }), {}, scopedOptions)).status, 200);
+const deniedBrand = await call(request('tools/call', { name: 'extract_brand', arguments: { url: 'acme.com' } }), {}, scopedOptions);
+assert.equal(deniedBrand.status, 403);
+assert.match(deniedBrand.headers.get('WWW-Authenticate'), /insufficient_scope/);
+const deniedGen = await call(request('tools/call', { name: 'generate_signatures', arguments: batch }), {}, scopedOptions);
+assert.equal(deniedGen.status, 403);
+assert.match(deniedGen.headers.get('WWW-Authenticate'), /signatures:generate/);
 
 response = await call(request('tools/call', { name: 'list_templates', arguments: {} }));
 result = (await response.json()).result;
