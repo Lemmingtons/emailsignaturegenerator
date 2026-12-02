@@ -4,7 +4,9 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const {
   accessToken,
+  buildReport,
   dateWindow,
+  optionalQueryAll,
   query,
   queryAll,
   tidy,
@@ -104,6 +106,55 @@ const {
     const cappedRows = await queryAll('ya29.test-token', 'sc-domain:example.com', { dimensions: ['query'] });
     assert.equal(cappedStarts[cappedStarts.length - 1], MAX_START_ROW, 'pagination caps startRow at 250,000');
     assert.equal(cappedRows.length, cappedStarts.length * ROW_LIMIT);
+
+    // optionalQueryAll degrades HTTP 400 to [] but preserves 403/500 errors.
+    global.fetch = async () => ({ ok: false, status: 400, json: async () => ({}) });
+    assert.deepEqual(await optionalQueryAll('ya29.test-token', 'sc-domain:example.com', { dimensions: ['brandedClassification'] }), []);
+    global.fetch = async () => ({ ok: false, status: 403, json: async () => ({}) });
+    await assert.rejects(() => optionalQueryAll('ya29.test-token', 'sc-domain:example.com', { dimensions: ['brandedClassification'] }), /HTTP 403/);
+
+    // buildReport collects standard dimensions plus brandedClassification and webMultimodal.
+    const requests = [];
+    global.fetch = async (_url, init) => {
+      const body = JSON.parse(init.body);
+      requests.push({ type: body.type || 'web', dimensions: body.dimensions });
+      if (body.type === 'webMultimodal' && body.dimensions.length === 0) {
+        return { ok: true, status: 200, json: async () => ({ rows: [{ keys: [], clicks: 3, impressions: 40, ctr: 0.075, position: 2.34 }] }) };
+      }
+      if (body.type === 'webMultimodal' && body.dimensions[0] === 'page') {
+        return { ok: true, status: 200, json: async () => ({ rows: [{ keys: ['https://emailsignaturegenerator.ai/email-signature-templates'], clicks: 3, impressions: 40, ctr: 0.075, position: 2.34 }] }) };
+      }
+      if (body.dimensions[0] === 'brandedClassification') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            rows: [
+              { keys: ['BRANDED'], clicks: 10, impressions: 50, ctr: 0.2, position: 1.1 },
+              { keys: ['NON_BRANDED'], clicks: 25, impressions: 500, ctr: 0.05, position: 6.4 },
+            ],
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ rows: [] }) };
+    };
+    const report = await buildReport(
+      'ya29.test-token',
+      'sc-domain:emailsignaturegenerator.ai',
+      { startDate: '2026-11-01', endDate: '2026-11-28' },
+      [{ keys: [], clicks: 35, impressions: 550, ctr: 0.063636, position: 5.2 }],
+    );
+    assert.deepEqual(report.branded, [
+      { brandedClassification: 'BRANDED', clicks: 10, impressions: 50, ctr: 0.2, position: 1.1 },
+      { brandedClassification: 'NON_BRANDED', clicks: 25, impressions: 500, ctr: 0.05, position: 6.4 },
+    ]);
+    assert.deepEqual(report.multimodal_totals, { clicks: 3, impressions: 40, ctr: 0.075, position: 2.3 });
+    assert.deepEqual(report.multimodal_page, [
+      { page: 'https://emailsignaturegenerator.ai/email-signature-templates', clicks: 3, impressions: 40, ctr: 0.075, position: 2.3 },
+    ]);
+    assert.deepEqual(report.multimodal_query, []);
+    assert.ok(requests.some((r) => r.type === 'webMultimodal' && r.dimensions[0] === 'page'));
+    assert.ok(requests.some((r) => r.type === 'web' && r.dimensions[0] === 'brandedClassification'));
 
     console.log('Search Console export checks passed.');
   } finally {

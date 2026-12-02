@@ -2,10 +2,14 @@
 /**
  * Search Console export
  *
- * Pulls the last 28 days of Google Search Console data (by query, by page, and
- * by query + page) and writes one JSON file per run. The scheduled workflow
- * commits it to the `data/search-console` branch, away from `main`, so the data
- * never deploys and the monthly audit can read it with git.
+ * Pulls the last 28 days of Google Search Console data (by query, page,
+ * query + page, country, device, brandedClassification, and webMultimodal)
+ * and writes one JSON file per run. The scheduled workflow commits it to the
+ * `data/search-console` branch, away from `main`, so the data never deploys
+ * and the monthly audit can read it with git.
+ *
+ * Note: Search Console's Dec 2026 Generative AI clicks/CTR and Insights AI
+ * Query Groups are UI-only and not exposed by `searchAnalytics/query` yet.
  *
  * Env:
  *   GSC_SERVICE_ACCOUNT_JSON  service account key (JSON). Required.
@@ -98,6 +102,41 @@ const tidy = (rows, dims) => rows.map((r) => ({
   clicks: r.clicks, impressions: r.impressions, ctr: round(r.ctr, 4), position: round(r.position, 1),
 }));
 
+// Optional newer dimensions/types (e.g. brandedClassification, webMultimodal)
+// degrade cleanly to [] on HTTP 400 while preserving auth/server errors.
+async function optionalQueryAll(token, site, body) {
+  try {
+    return await queryAll(token, site, body);
+  } catch (err) {
+    if (err && err.status === 400) return [];
+    throw err;
+  }
+}
+
+async function buildReport(token, site, window, totals) {
+  const report = { site, ...window, generatedAt: new Date().toISOString(), totals: tidy(totals, [])[0] || null };
+  for (const dims of [['query'], ['page'], ['query', 'page'], ['country'], ['device']]) {
+    const rows = await queryAll(token, site, { ...window, dimensions: dims });
+    report[dims.join('_')] = tidy(rows, dims);
+  }
+
+  // Nov 2026 Search Analytics API additions: branded split + multimodal (Lens / Circle to Search).
+  // Google returns empty rows for properties that have not reached branded eligibility volume.
+  const brandedRows = await optionalQueryAll(token, site, { ...window, dimensions: ['brandedClassification'] });
+  report.branded = tidy(brandedRows, ['brandedClassification']);
+
+  const multimodalTotals = await optionalQueryAll(token, site, { ...window, type: 'webMultimodal', dimensions: [] });
+  report.multimodal_totals = tidy(multimodalTotals, [])[0] || null;
+
+  const multimodalPages = await optionalQueryAll(token, site, { ...window, type: 'webMultimodal', dimensions: ['page'] });
+  report.multimodal_page = tidy(multimodalPages, ['page']);
+
+  const multimodalQueries = await optionalQueryAll(token, site, { ...window, type: 'webMultimodal', dimensions: ['query'] });
+  report.multimodal_query = tidy(multimodalQueries, ['query']);
+
+  return report;
+}
+
 async function main() {
   const raw = process.env.GSC_SERVICE_ACCOUNT_JSON;
   if (!raw) throw new Error('GSC_SERVICE_ACCOUNT_JSON is not set');
@@ -123,11 +162,7 @@ async function main() {
     throw new Error(`no access to ${candidates.join(' or ')}; add ${key.client_email} as a user on the Search Console property`);
   }
 
-  const report = { site, ...window, generatedAt: new Date().toISOString(), totals: tidy(totals, [])[0] || null };
-  for (const dims of [['query'], ['page'], ['query', 'page'], ['country'], ['device']]) {
-    const rows = await queryAll(token, site, { ...window, dimensions: dims });
-    report[dims.join('_')] = tidy(rows, dims);
-  }
+  const report = await buildReport(token, site, window, totals);
 
   const outDir = process.env.OUT_DIR || 'search-console';
   fs.mkdirSync(outDir, { recursive: true });
@@ -135,7 +170,8 @@ async function main() {
   fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
   fs.writeFileSync(path.join(outDir, 'latest.json'), JSON.stringify(report, null, 2) + '\n');
   const t = report.totals || { clicks: 0, impressions: 0 };
-  console.log(`Wrote ${file}: ${t.clicks} clicks, ${t.impressions} impressions, ${report.query.length} queries, ${report.page.length} pages`);
+  const mm = report.multimodal_totals || { clicks: 0, impressions: 0 };
+  console.log(`Wrote ${file}: ${t.clicks} clicks, ${t.impressions} impressions, ${report.query.length} queries, ${report.page.length} pages, ${report.branded.length} branded buckets, ${mm.clicks} multimodal clicks/${mm.impressions} impressions`);
 }
 
 if (require.main === module) {
@@ -148,7 +184,9 @@ if (require.main === module) {
 
 module.exports = {
   accessToken,
+  buildReport,
   dateWindow,
+  optionalQueryAll,
   query,
   queryAll,
   tidy,
