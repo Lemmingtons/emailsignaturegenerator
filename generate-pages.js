@@ -560,6 +560,7 @@ const FOOTER_LINKS = [
   { href: '/about', label: 'About' },
   { href: '/privacy', label: 'Privacy &amp; Terms' },
   { href: '/contact', label: 'Contact' },
+  { href: SITE_FACTS.googleFavoritesUrl, label: 'Add to Google Favorites', external: true },
 ];
 
 function siteHeaderHTML() {
@@ -591,7 +592,9 @@ function siteFooterHTML() {
   <footer class="site-footer" role="contentinfo">
     <p>&copy; 2026 emailsignaturegenerator.ai &mdash; Built by <a href="${escapeHtml(OPERATOR.url)}" rel="noopener">${escapeHtml(OPERATOR.name)}</a>. No subscriptions. No lock-in.</p>
     <p style="margin-top: 8px;">
-${FOOTER_LINKS.map(link => `      <a href="${link.href}">${link.label}</a>`).join('\n      &nbsp;&middot;&nbsp;\n')}
+${FOOTER_LINKS.map(link => link.external
+  ? `      <a href="${escapeHtml(link.href)}" rel="noopener noreferrer" target="_blank">${link.label}</a>`
+  : `      <a href="${link.href}">${link.label}</a>`).join('\n      &nbsp;&middot;&nbsp;\n')}
     </p>
   </footer>`;
 }
