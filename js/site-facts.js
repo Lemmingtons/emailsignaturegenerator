@@ -19,6 +19,7 @@
     origin,
     homeUrl: origin + '/',
     generatorUrl: origin + '/generator',
+    googleFavoritesUrl: 'https://www.google.com/preferences/favorites?q=emailsignaturegenerator.ai',
     logoUrl: origin + '/assets/logo-512.png',
     socialImageUrl: origin + '/assets/og-image.png?v=website-brand-20261025',
     operator: {
