@@ -109,13 +109,13 @@ export async function bulkMcpResponse(request, env, options = {}) {
   if (typeof options.authorize !== 'function') return rpcError(null, -32603, 'MCP access is unavailable', 503);
   const access = await options.authorize(request, env);
   if (access instanceof Response) {
-    const mergedHeaders = { ...Object.fromEntries(access.headers), ...responseHeaders };
+    const mergedHeaders = new Headers(access.headers);
+    for (const [k, v] of Object.entries(responseHeaders)) mergedHeaders.set(k, v);
     if (access.status === 401) {
-      const existingAuth = mergedHeaders['www-authenticate'] || mergedHeaders['WWW-Authenticate'] || 'Bearer';
+      const existingAuth = mergedHeaders.get('WWW-Authenticate') || 'Bearer';
       if (!existingAuth.includes('resource_metadata=')) {
-        delete mergedHeaders['www-authenticate'];
         const sep = existingAuth.trim() === 'Bearer' ? ' ' : ', ';
-        mergedHeaders['WWW-Authenticate'] = `${existingAuth}${sep}resource_metadata="${resourceMetadata}"`;
+        mergedHeaders.set('WWW-Authenticate', `${existingAuth}${sep}resource_metadata="${resourceMetadata}"`);
       }
     }
     return new Response(access.body, { status: access.status, headers: mergedHeaders });
@@ -210,10 +210,9 @@ export async function bulkMcpResponse(request, env, options = {}) {
     try {
       const extracted = await options.extractBrand(args.url, access, request, env);
       if (extracted instanceof Response) {
-        return new Response(extracted.body, {
-          status: extracted.status,
-          headers: { ...Object.fromEntries(extracted.headers), ...responseHeaders },
-        });
+        const mergedHeaders = new Headers(extracted.headers);
+        for (const [k, v] of Object.entries(responseHeaders)) mergedHeaders.set(k, v);
+        return new Response(extracted.body, { status: extracted.status, headers: mergedHeaders });
       }
       if (!record(extracted)) return rpcError(id, -32603, 'Brand extraction failed');
       if (extracted.error) {

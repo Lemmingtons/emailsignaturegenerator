@@ -235,9 +235,10 @@ async function authorizeAndExchange(env, client, buyerToken, { redirectUri = RED
     assert.deepEqual(prm.authorization_servers, [ORIGIN]);
   }
 
-  // Unauthenticated /mcp advertises resource_metadata in WWW-Authenticate.
+  // Unauthenticated /mcp advertises resource_metadata in WWW-Authenticate without duplicating Cache-Control.
   const unauthMcp = await callMcp(env, '', 'tools/list');
   assert.equal(unauthMcp.status, 401);
+  assert.equal(unauthMcp.headers.get('Cache-Control'), 'no-store, private');
   assert.match(unauthMcp.headers.get('WWW-Authenticate'), /resource_metadata="https:\/\/emailsignaturegenerator\.ai\/\.well-known\/oauth-protected-resource\/mcp"/);
 
   // Domain verification file: 404 when unset, 200 JSON (no redirect) when configured, 503 on bad JSON, 405 on POST.
