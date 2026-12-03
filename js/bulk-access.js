@@ -28,7 +28,7 @@ export function createBulkAccess({ verifyProAccess, verifyJwt, signJwt, readJson
 
   async function purchase(request, env) {
     const token = bearer(request);
-    if (!token || token.startsWith(PREFIX)) return failure(401, 'invalid_token');
+    if (!token || token.startsWith(PREFIX) || token.startsWith('esg_oauth_')) return failure(401, 'invalid_token');
     const verified = await verifyProAccess(token, env);
     if (!verified.valid) return failure(verified.status || 401, 'invalid_token');
     if (!owner(verified)) return failure(403, 'purchase_owner_required');
@@ -57,7 +57,14 @@ export function createBulkAccess({ verifyProAccess, verifyJwt, signJwt, readJson
     const id = await identity(payload.sub, env.PRO_SIGNING_SECRET);
     const state = await readJsonObject(bucket, `bulk-api/access/${id}.json`);
     if (!state || state.active !== true || state.nonce !== payload.bkv) return failure(401, 'invalid_api_key');
-    return accessInfo({ record }, id);
+    const info = accessInfo({ record }, id);
+    if (payload.scp !== undefined) {
+      if (!Array.isArray(payload.scp) || !payload.scp.length || payload.scp.some((s) => typeof s !== 'string' || !s)) {
+        return failure(401, 'invalid_api_key');
+      }
+      return { ...info, scopes: [...payload.scp] };
+    }
+    return info;
   }
 
   async function manage(request, env) {
@@ -126,5 +133,5 @@ export function createBulkAccess({ verifyProAccess, verifyJwt, signJwt, readJson
     }
     return failure(409, 'key_busy');
   }
-  return { authorize, manage, purchase };
+  return { authorize, manage, purchase, ownerId: identity };
 }

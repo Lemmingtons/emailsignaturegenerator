@@ -114,15 +114,15 @@ Flow:
 
 ### 3.6 T3 acceptance checklist (required before production merge)
 
-- [ ] PKCE `S256` verification rejects missing, mismatched, or `plain` verifiers (unit + integration tests).
-- [ ] Authorization code replay fails closed (second redemption returns `400 invalid_grant` via R2 ETag conditional write).
-- [ ] Non-allowlisted `redirect_uri` (including subdomain tricks, `http://`, or path traversal) is rejected before rendering consent.
-- [ ] Full Stripe refund, dispute, or bulk-key revocation immediately rejects both existing OAuth access tokens and refresh tokens.
-- [ ] `/oauth/revoke` permanently invalidates the refresh token.
-- [ ] `grant_type=refresh_token` returns the same refresh token (Persistent Linking) and extends expiry.
-- [ ] OAuth access tokens are rejected by `/api/upload-image`, `/api/signature`, `/api/team`, and `/api/v1/access-key`.
-- [ ] Local validation via `npx @modelcontextprotocol/inspector` and live staging validation in Gemini Developer Mode pass.
-- [ ] `[observability.logs] invocation_logs = false` remains enforced; OAuth error logs never emit codes, verifiers, tokens, or Stripe IDs.
+- [x] PKCE `S256` verification rejects missing, mismatched, or `plain` verifiers (unit + integration tests in `tests/oauth.test.mjs`).
+- [x] Authorization code replay fails closed (`400 invalid_grant` on concurrent, interleaved-window, and sequential replay via R2 ETag conditional writes + tombstone revocation).
+- [x] Non-allowlisted `redirect_uri` (including subdomain tricks, `http://`, query injection, or path traversal) is rejected before rendering consent.
+- [x] Full Stripe refund, dispute, or bulk-key rotation/revocation immediately rejects both existing OAuth access tokens and refresh tokens.
+- [x] `/oauth/revoke` permanently invalidates the grant (both refresh tokens and existing access tokens).
+- [x] `grant_type=refresh_token` returns the same refresh token (Persistent Linking) and extends expiry (confidential clients only per OAuth 2.1 §4.3.1).
+- [x] OAuth access tokens (and their unprefixed inner JWTs) are rejected by `/api/upload-image`, `/api/signature`, `/api/card`, `/api/team`, `/api/v1/access-key`, `/api/v1/agent/*`, `/api/v1/*`, `/a2a/*`, `/api/verify-token`, and `POST /oauth/authorize`.
+- [ ] Local validation via `npx @modelcontextprotocol/inspector` and live staging validation in Gemini Developer Mode pass (after Google preview acceptance + staging deploy).
+- [x] `[observability.logs] invocation_logs = false` remains enforced; OAuth error logs never emit codes, verifiers, tokens, or Stripe IDs.
 
 ---
 

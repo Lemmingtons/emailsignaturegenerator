@@ -10,7 +10,7 @@ const env = {
   UPLOADS: new Proxy({}, { get() { throw new Error('Discovery and rejected requests must not touch customer storage'); } }),
 };
 const call = (path, init = {}, bindings = env) => worker.fetch(new Request(origin + path, init), bindings);
-const metadataPaths = ['/.well-known/api-catalog', '/openapi.json', '/agents.md', '/auth.md', '/.well-known/agent-card.json', '/.well-known/mcp/server-card.json', '/.well-known/agent-skills/index.json', '/.well-known/agent-skills/generate-signatures/SKILL.md'];
+const metadataPaths = ['/.well-known/api-catalog', '/openapi.json', '/agents.md', '/auth.md', '/.well-known/agent-card.json', '/.well-known/mcp/server-card.json', '/.well-known/oauth-authorization-server', '/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp', '/.well-known/agent-skills/index.json', '/.well-known/agent-skills/generate-signatures/SKILL.md'];
 
 // Public discovery is independent of bindings, credentials and customer state.
 const noBindings = new Proxy({}, { get(_target, name) {
@@ -49,7 +49,14 @@ const card = await (await call('/.well-known/mcp/server-card.json')).json();
 assert.equal(card.transport.endpoint, origin + '/mcp');
 assert.equal(card.transport.type, 'streamable-http');
 assert.equal(card.authentication.required, true);
-assert.deepEqual(card.tools.map((tool) => tool.name), ['list_templates', 'generate_signatures']);
+assert.deepEqual(card.tools.map((tool) => tool.name), ['list_templates', 'generate_signatures', 'extract_brand']);
+assert.ok(card.authentication.schemes.some((scheme) => scheme.type === 'oauth2' && scheme.pkce?.includes('S256')));
+const oauthMeta = await (await call('/.well-known/oauth-authorization-server')).json();
+assert.equal(oauthMeta.issuer, origin);
+assert.equal(oauthMeta.authorization_endpoint, origin + '/oauth/authorize');
+assert.equal(oauthMeta.token_endpoint, origin + '/oauth/token');
+assert.equal(oauthMeta.registration_endpoint, origin + '/oauth/register');
+assert.deepEqual(oauthMeta.code_challenge_methods_supported, ['S256']);
 const a2aCard = await (await call('/.well-known/agent-card.json')).json();
 assert.equal(a2aCard.supportedInterfaces[0].url, origin + '/a2a');
 assert.equal(a2aCard.supportedInterfaces[0].protocolVersion, '1.0');
@@ -89,7 +96,7 @@ for (const accept of ['text/markdown', 'text/markdown, text/html;q=0.8', 'TEXT/M
   assert.match(response.headers.get('Link'), /rel="api-catalog"/);
   const text = await response.text();
   assert.match(text, new RegExp(globalThis.SiteFacts.proPrice.displayWithCurrency.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(text, /No OAuth sign-in flow is offered/);
+  assert.match(text, /OAuth 2\.1/);
   assert.ok(!/<html/i.test(text));
 }
 for (const accept of ['', '*/*', 'text/html', 'text/markdown;q=0', 'text/markdown;q=0.1, text/html;q=0.9', 'text/markdown;q=0.2, */*', 'text/markdown;q=invalid']) {
@@ -111,7 +118,7 @@ for (const path of ['/', '/openapi.json', '/agents.md']) {
 
 // The new server module is not a new public asset route. Unknown metadata and
 // private sources cannot fall through to a permissive static binding.
-for (const path of ['/js/agent-discovery.js', '/js/bulk-mcp.js', '/js/bulk-a2a.js', '/js/agent-registration.js', '/docs/mcp.md', '/.well-known/missing', '/openapi.json/extra']) {
+for (const path of ['/js/agent-discovery.js', '/js/bulk-mcp.js', '/js/bulk-a2a.js', '/js/agent-registration.js', '/js/oauth.js', '/docs/mcp.md', '/.well-known/missing', '/openapi.json/extra']) {
   const response = await call(path, { headers: { Accept: 'text/markdown' } });
   assert.equal(response.status, 404, path);
 }

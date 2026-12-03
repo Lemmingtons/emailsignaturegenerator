@@ -126,7 +126,7 @@ export function createAgentRegistration({ signJwt, verifyJwt, bulkAccess, upload
     if (grant.proofHash !== await hash(p.proof)) return error(400, 'invalid_or_expired_claim');
     if (grant.status !== 'approved') return error(409, 'already_exchanged');
     if (!Number.isInteger(grant.expiresAt) || grant.expiresAt <= now()) return error(400, 'invalid_or_expired_claim');
-    const key = 'esg_bulk_' + await signJwt({ aud: 'signature-bulk-api-v1', sub: grant.entitlementId, ent: 1, bkv: grant.nonce, iat: grant.issuedAt, exp: grant.expiresAt }, `signature-bulk-api-v1:${env.PRO_SIGNING_SECRET}`);
+    const key = 'esg_bulk_' + await signJwt({ aud: 'signature-bulk-api-v1', sub: grant.entitlementId, ent: 1, bkv: grant.nonce, scp: SCOPES, iat: grant.issuedAt, exp: grant.expiresAt }, `signature-bulk-api-v1:${env.PRO_SIGNING_SECRET}`);
     const access = await bulkAccess.authorize(new Request(url.origin + '/api/v1/templates', { headers: { Authorization: 'Bearer ' + key } }), env);
     if (access instanceof Response) return access;
     const written = await bucket.put(path, JSON.stringify({ ...grant, status: 'exchanged' }), {

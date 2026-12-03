@@ -13,10 +13,12 @@ import { agentDiscoveryResponse, agentDiscoveryLinks } from './js/agent-discover
 import { createAgentRegistration } from './js/agent-registration.js';
 import { bulkA2aResponse } from './js/bulk-a2a.js';
 import { createPurchaseEmails } from './js/purchase-email.js';
+import { createOAuthServer } from './js/oauth.js';
 
 const FACTS = globalThis.SiteFacts;
 const BULK_ACCESS = createBulkAccess({ verifyProAccess, verifyJwt, signJwt, readJsonObject, isEntitlementRevoked, uploadBucket });
 const AGENT_REGISTRATION = createAgentRegistration({ signJwt, verifyJwt, bulkAccess: BULK_ACCESS, uploadBucket });
+const OAUTH = createOAuthServer({ signJwt, verifyJwt, bulkAccess: BULK_ACCESS, readJsonObject, isEntitlementRevoked, uploadBucket });
 const PURCHASE_EMAILS = createPurchaseEmails({ facts: FACTS, entitlementId, uploadBucket, readJsonObject, isEntitlementRevoked });
 
 const GOOGLE_SITE_VERIFICATION_FILE = '/googlee8f6af86faea90b4.html';
@@ -1081,6 +1083,7 @@ const PUBLIC_CLIENT_SCRIPTS = new Set([
   '/js/brand-tool.js',
   '/js/bulk.js',
   '/js/connect-agent.js',
+  '/js/oauth-authorize.js',
   '/js/bulk-core.js',
   '/js/bulk-spreadsheet-worker.js',
   '/js/vendor/read-excel-file.min.js',
@@ -1279,33 +1282,16 @@ async function fetchBrandLogo(candidates, deadline) {
   return null;
 }
 
-// POST { url } from the generator; GET ?url= for quick checks from a browser.
-async function brandResponse(request, env, url) {
-  if (request.method !== 'POST' && request.method !== 'GET') return apiError(405, 'method_not_allowed');
-  const origin = request.headers.get('Origin');
-  if (origin !== null && origin !== url.origin) return apiError(403, 'invalid_origin');
-  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const limited = await enforceRateLimit(env, `brand:${ip}`);
-  if (limited) return limited;
-
-  let site = url.searchParams.get('url');
-  if (request.method === 'POST') {
-    const raw = await readRequestText(request, 4000);
-    if (raw.error) return raw.error;
-    try {
-      const body = JSON.parse(raw.text);
-      site = body && body.url;
-    } catch {
-      return apiError(400, 'invalid_json');
-    }
-  }
-  const target = normalizeBrandSite(site);
-  if (!target) return apiError(400, 'invalid_url');
+async function extractBrandFromSite(siteInput) {
+  const target = normalizeBrandSite(siteInput);
+  if (!target) return { error: true, status: 400, code: 'invalid_url', message: 'Provide a valid public HTTP(S) website URL or domain.' };
 
   const started = Date.now();
   const page = await brandFetch(target, 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5', BRAND_HTML_MAX, 7000);
-  if (!page) return apiError(422, 'site_unreachable');
-  if (page.contentType && !/html|xml/.test(page.contentType)) return apiError(422, 'site_not_html');
+  if (!page) return { error: true, status: 422, code: 'site_unreachable', message: 'Could not reach this website.' };
+  if (page.contentType && !/html|xml/.test(page.contentType)) {
+    return { error: true, status: 422, code: 'site_not_html', message: 'Website did not return an HTML page.' };
+  }
 
   const html = new TextDecoder().decode(page.bytes);
   const brand = extractBrand(html, page.url.href);
@@ -1326,7 +1312,7 @@ async function brandResponse(request, env, url) {
   const cssText = brand.inlineCss + '\n' + (css && /css|text\/plain/.test(css.contentType || 'text/css') ? new TextDecoder().decode(css.bytes) : '');
   const colors = rankColors(cssText, themeColor);
 
-  return new Response(JSON.stringify({
+  return {
     ok: true,
     site: page.url.origin + '/',
     company: brand.company,
@@ -1334,7 +1320,62 @@ async function brandResponse(request, env, url) {
     social: brand.social,
     colors,
     logo,
-  }), {
+  };
+}
+
+async function mcpExtractBrand(siteUrl, access, _request, env) {
+  const limited = await enforceRateLimit(env, `brand-mcp:${access.id}`);
+  if (limited) {
+    if (limited.status === 429) {
+      const headers = new Headers(limited.headers);
+      headers.set('Retry-After', '60');
+      return new Response(limited.body, { status: 429, headers });
+    }
+    return limited;
+  }
+  const extracted = await extractBrandFromSite(siteUrl);
+  if (extracted.error) return extracted;
+  const logo = extracted.logo ? {
+    detected: true,
+    type: extracted.logo.type,
+    source: extracted.logo.source,
+    bytes: Math.floor(((extracted.logo.dataUri.split(',')[1] || '').length) * 3 / 4),
+    note: `Logo detected. Open ${FACTS.generatorUrl} to host the logo for email clients (Gmail and Outlook strip inline data URIs and SVGs).`,
+  } : null;
+  return {
+    site: extracted.site,
+    company: extracted.company,
+    phone: extracted.phone,
+    social: extracted.social,
+    colors: extracted.colors,
+    logo,
+  };
+}
+
+// POST { url } from the generator; GET ?url= for quick checks from a browser.
+async function brandResponse(request, env, url) {
+  if (request.method !== 'POST' && request.method !== 'GET') return apiError(405, 'method_not_allowed');
+  const origin = request.headers.get('Origin');
+  if (origin !== null && origin !== url.origin) return apiError(403, 'invalid_origin');
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const limited = await enforceRateLimit(env, `brand:${ip}`);
+  if (limited) return limited;
+
+  let site = url.searchParams.get('url');
+  if (request.method === 'POST') {
+    const raw = await readRequestText(request, 4000);
+    if (raw.error) return raw.error;
+    try {
+      const body = JSON.parse(raw.text);
+      site = body && body.url;
+    } catch {
+      return apiError(400, 'invalid_json');
+    }
+  }
+  const extracted = await extractBrandFromSite(site);
+  if (extracted.error) return apiError(extracted.status, extracted.code);
+
+  return new Response(JSON.stringify(extracted), {
     status: 200,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
   });
@@ -1368,6 +1409,12 @@ async function handleUnsafely(request, env, ctx) {
           headers: { 'Content-Type': 'application/a2a+json; charset=utf-8', 'Cache-Control': 'no-store' },
         });
       }
+      if (pathname.startsWith('/oauth/')) {
+        return new Response(JSON.stringify({ error: 'server_error', error_description: 'Internal error' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+        });
+      }
       if (pathname.startsWith('/api/')) {
         return new Response(JSON.stringify({ error: 'server_error', code: 'server_error' }), {
           status: 500,
@@ -1382,7 +1429,7 @@ async function handleUnsafely(request, env, ctx) {
 // '/u/abc/photo.jpg' -> '/u'.
 function routeLabel(pathname) {
   const parts = pathname.split('/');
-  return parts.slice(0, parts[1] === 'api' ? 3 : 2).join('/') || '/';
+  return parts.slice(0, parts[1] === 'api' || parts[1] === 'oauth' ? 3 : 2).join('/') || '/';
 }
 
 // ── Checkout clicks ─────────────────────────────────────────────────────────
@@ -1484,12 +1531,46 @@ async function handleRequest(request, env, ctx) {
       return new Response(null, { status: 301, headers: { Location: httpsUrl.toString() } });
     }
 
-    const discovery = await agentDiscoveryResponse(request);
+    const discovery = await agentDiscoveryResponse(request, {
+      origin: env.SANDBOX_MODE === 'true' ? url.origin : undefined,
+    });
     if (discovery) {
       const headers = addSecurityHeaders(discovery);
       if (env.SANDBOX_MODE === 'true') headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
       return new Response(discovery.body, { status: discovery.status, headers });
     }
+
+    if (url.pathname === '/.well-known/google-connected-apps') {
+      if (!['GET', 'HEAD'].includes(request.method)) {
+        return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD', 'X-Content-Type-Options': 'nosniff' } });
+      }
+      const rawChallenge = typeof env.GOOGLE_CONNECTED_APPS_VERIFICATION === 'string'
+        ? env.GOOGLE_CONNECTED_APPS_VERIFICATION.trim()
+        : '';
+      if (!rawChallenge) return notFoundResponse();
+      let parsedChallenge;
+      try {
+        parsedChallenge = JSON.parse(rawChallenge);
+      } catch {
+        logServerError('api_error', { status: 503, code: 'connected_apps_verification_invalid' });
+        return apiError(503, 'connected_apps_verification_invalid');
+      }
+      if (!parsedChallenge || typeof parsedChallenge !== 'object' || Array.isArray(parsedChallenge)) {
+        logServerError('api_error', { status: 503, code: 'connected_apps_verification_invalid' });
+        return apiError(503, 'connected_apps_verification_invalid');
+      }
+      const body = JSON.stringify(parsedChallenge, null, 2) + '\n';
+      return new Response(request.method === 'HEAD' ? null : body, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+
+    if (url.pathname.startsWith('/oauth/')) return OAUTH.handle(request, env);
 
     if (url.pathname === '/api/health') {
       if (request.method !== 'GET' && request.method !== 'HEAD') return apiError(405, 'method_not_allowed');
@@ -1517,7 +1598,12 @@ async function handleRequest(request, env, ctx) {
     if (url.pathname === '/api/v1/access-key') return BULK_ACCESS.manage(request, env);
     if (url.pathname === '/api/v1/signatures/batch' || url.pathname === '/api/v1/templates') return bulkApiResponse(request, env, url, BULK_ACCESS.authorize);
     if (url.pathname === '/mcp') return bulkMcpResponse(request, env, {
-      authorize: (req, bindings) => authorizeBulkRequest(req, bindings, BULK_ACCESS.authorize),
+      authorize: (req, bindings) => authorizeBulkRequest(req, bindings, async (incoming, b) => {
+        const oauth = await OAUTH.authorizeToken(incoming, b);
+        if (oauth !== null) return oauth;
+        return BULK_ACCESS.authorize(incoming, b);
+      }),
+      extractBrand: mcpExtractBrand,
     });
     if (url.pathname === '/api/team' || url.pathname.startsWith('/api/team/')) return teamResponse(request, env, url);
 

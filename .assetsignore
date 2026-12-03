@@ -58,5 +58,6 @@ js/agent-registration.js
 js/bulk-a2a.js
 js/purchase-email.js
 js/brand-extract.js
+js/oauth.js
 docs
 docs/**
